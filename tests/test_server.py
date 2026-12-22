@@ -34,7 +34,7 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
     async def test_read_only_surface(self):
         tools = await build_server(Session(Link(), read_only=True)).list_tools()
         self.assertTrue(all(tool.annotations.readOnlyHint for tool in tools))
-        self.assertTrue(all(tool.outputSchema for tool in tools))
+        self.assertTrue(all(tool.outputSchema for tool in tools if tool.name != "preview_weave"))
         self.assertEqual(len(tools), len({tool.name for tool in tools}))
 
     def test_extract_script(self):

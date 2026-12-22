@@ -71,6 +71,8 @@ For a tee, try a 980 mm chest, 100 mm total ease, 450 mm shoulder span and 225 m
 
 Read `material_summary` and separate the back with `link_material` before applying independent face colors. `apply_palette` previews the changes and reads each color back after applying it. `fabric_physics` requires a complete set of values because CLO replaces the physical model. Use a measured fabric when those values are unknown. The reported weight and thickness do not establish that the drape is right.
 
+For a repeating textile, pass `{"spec":{"pattern":"herringbone","ground":"#554E44","yarn":"#918C78","repeat_mm":24}}` to `preview_weave`. The client receives an image. `make_weave` writes matching color, normal and roughness maps. Use `dress_fabric` with `use_pbr=false` for the base map alone on the native adapter.
+
 ## Measure an avatar
 
 `measure_avatar` takes an OBJ in the workspace and a map of sample heights. For a Y-up avatar in millimeters, try `{"file":"body.obj","heights_mm":{"waist":1040,"chest":1280}}`. Set `up="Z"` and `units_to_mm=1000` for a Z-up mesh in meters. Heights start at the lowest referenced vertex unless you supply `floor_mm`.
