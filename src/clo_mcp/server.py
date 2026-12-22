@@ -33,7 +33,7 @@ from . import (
 )
 from .geometry import outline, seam_fit
 from .session import Session, workspace
-from .transport import BridgeError, Link
+from .transport import BridgeError, Link, active_backend
 
 
 def geometry_tools(mcp, scene):
@@ -97,7 +97,7 @@ def install_bridge(directory):
 def main():
     parser = argparse.ArgumentParser(description="CLO 3D pattern and fitting server")
     parser.add_argument("--version", action="version", version=version("dpsley-clo3d-mcp"))
-    parser.add_argument("--backend", choices=("script", "native"),
+    parser.add_argument("--backend", choices=("script", "native", "auto"),
                         default=os.environ.get("CLO_MCP_BACKEND", "script"))
     parser.add_argument("--workspace", type=Path, help="Override the local input and output directory")
     parser.add_argument("--group", choices=list(GROUPS), action="append",
@@ -115,7 +115,8 @@ def main():
             dest = install_bridge(args.install_bridge or root / "bridge")
             print(f"Open this file in CLO using Edit > Python Script and run it once per session.\n{dest}")
             return
-        scene = Session(Link(args.backend), root=root, read_only=args.read_only)
+        backend = active_backend() if args.backend == "auto" else args.backend
+        scene = Session(Link(backend), root=root, read_only=args.read_only)
         if args.check:
             print(json.dumps(scene.status(), indent=2))
             return

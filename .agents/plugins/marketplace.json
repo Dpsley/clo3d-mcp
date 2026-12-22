@@ -1,0 +1,20 @@
+{
+  "name": "dpsley",
+  "interface": {
+    "displayName": "Dpsley"
+  },
+  "plugins": [
+    {
+      "name": "clo3d-mcp",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    }
+  ]
+}

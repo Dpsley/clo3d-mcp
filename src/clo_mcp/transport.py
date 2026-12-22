@@ -60,10 +60,10 @@ def _send(request: Path, response: Path, command: str, params: dict,
     if request.exists() or response.exists():
         if response.exists() and not response.is_symlink():
             pending = read_message(response).get("id")
-            if isinstance(pending, str) and len(pending) == 36 and pending.isascii() and all(
-                    c in "0123456789abcdef-" for c in pending):
-                if response.with_name(pending+".late").exists():
-                    raise BridgeError(f"Collect the completed response with late_result, ticket {pending}")
+            if (isinstance(pending, str) and len(pending) == 36 and pending.isascii()
+                    and all(c in "0123456789abcdef-" for c in pending)
+                    and response.with_name(pending+".late").exists()):
+                raise BridgeError(f"Collect the completed response with late_result, ticket {pending}")
         raise BridgeError("CLO mailbox is occupied. No files were replaced.")
     payload = {"id": ticket, "type": command, "params": params}
     if session:
@@ -105,6 +105,30 @@ def _send(request: Path, response: Path, command: str, params: dict,
         json.dump({"id": ticket, "command": command, "time": time.time()}, file)
     raise BridgeError(f"{command} is still pending. Check CLO and call late_result with ticket {ticket}. "
                       "Do not repeat the edit.")
+
+
+def active_backend() -> str:
+    """Choose one live mailbox on startup. Never reroute a pending edit."""
+    now = time.time()
+    for backend, path in (("script", home() / "session.json"),
+                          ("native", legacy_home() / "status.json")):
+        try:
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > 8192:
+                continue
+            status = read_message(path)
+            if backend == "script":
+                if status.get("protocol") != 1 or not status.get("session"):
+                    continue
+                stamp = status["heartbeat"]
+            else:
+                if status.get("implementation") != "native" or status.get("state") not in ("listening", "busy"):
+                    continue
+                stamp = status["time"]
+            if abs(now - float(stamp)) <= 15:
+                return backend
+        except (OSError, KeyError, TypeError, ValueError, OverflowError, BridgeError):
+            continue
+    return "script"
 
 
 class Link:
