@@ -1,6 +1,6 @@
 {
   "name": "clo3d-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Draft, sew and fit garments in CLO 3D. Check seam lengths, inspect the drape and export patterns or meshes.",
   "author": {
     "name": "Dpsley"
@@ -27,6 +27,13 @@
       "Inspect the active CLO project for mismatched seams.",
       "Draft a T-shirt from my measurements and preview the cut.",
       "Check the simulated garment's mesh budget before export."
-    ]
+    ],
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "screenshots": [],
+    "brandColor": "#116962",
+    "supportURL": "https://github.com/Dpsley/clo3d-mcp/issues"
   }
 }

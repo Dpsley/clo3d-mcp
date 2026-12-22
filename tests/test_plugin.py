@@ -9,7 +9,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from clo_mcp.transport import active_backend
-from scripts.package_plugin import FILES, ROOT, config, package
+from scripts.package_plugin import FILES, ROOT, config, package, validate_interface
 
 
 class PluginTests(unittest.TestCase):
@@ -33,6 +33,22 @@ class PluginTests(unittest.TestCase):
                     self.assertFalse(path.startswith(("/", "\\")))
                     self.assertNotIn("..", Path(path).parts)
                     self.assertNotIn("\\", path)
+
+    def test_desktop_manifest(self):
+        manifest = config(".codex-plugin/plugin.json")
+        validate_interface(manifest)
+        self.assertEqual(manifest["interface"]["capabilities"], ["Read", "Write"])
+        self.assertIsInstance(manifest["interface"]["screenshots"], list)
+        for field in ("capabilities", "defaultPrompt", "screenshots"):
+            for bad in (None, "Read", {}, [True], ["Read", 0], [""]):
+                with self.subTest(field=field, bad=bad):
+                    entry = dict(manifest["interface"])
+                    if bad is None:
+                        del entry[field]
+                    else:
+                        entry[field] = bad
+                    with self.assertRaisesRegex(ValueError, "interface[.]" + field):
+                        validate_interface({"interface": entry})
 
     def test_installer_and_server_match(self):
         manifest = config(".codex-plugin/plugin.json")

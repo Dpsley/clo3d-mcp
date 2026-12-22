@@ -4,9 +4,9 @@ The server runs as a local stdio process. A separate bridge inside CLO performs 
 
 ## Plugin installation
 
-The [release page](https://github.com/Dpsley/clo3d-mcp/releases/tag/v0.1.1) includes the plugin ZIP and the equivalent `.plugin` file. Follow the [plugin instructions](../README.md#install-the-plugin) for the packaged integration. The following JSON and terminal commands are for manual registration.
+The [release page](https://github.com/Dpsley/clo3d-mcp/releases/tag/v0.1.2) includes the plugin ZIP and the equivalent `.plugin` file. Follow the [plugin instructions](../README.md#install-the-plugin) for the packaged integration. The following JSON and terminal commands are for manual registration.
 
-If you see **Invalid plugin package**, import `clo3d-mcp-plugin-0.1.1.zip` directly. The archive root must contain `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.mcp.json` and `skills/clo3d/SKILL.md`. A wheel, source tarball or Python script cannot be installed by a plugin importer.
+If you see **Invalid plugin package**, import `clo3d-mcp-plugin-0.1.2.zip` directly. The archive root must contain `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.mcp.json` and `skills/clo3d/SKILL.md`. A wheel, source tarball or Python script cannot be installed by a plugin importer.
 
 The plugin uses `--backend auto`. To select one bridge explicitly, use the manual instructions below. If a freshly installed client cannot launch `uvx`, check its PATH and restart it. For the CLI installer, `codex mcp list` should include `clo3d-patterns`.
 
@@ -15,14 +15,14 @@ The plugin uses `--backend auto`. To select one bridge explicitly, use the manua
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. Run this command in a terminal.
 
    ```sh
-   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.1 clo-mcp --install-bridge
+   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.2 clo-mcp --install-bridge
    ```
 
 2. Open the printed Python file in CLO using **Edit → Python Script** and run it. Repeat this step after restarting CLO. The script uses the Python runtime supplied by the app.
 3. Check connectivity with the following command.
 
    ```sh
-   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.1 clo-mcp --check
+   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.2 clo-mcp --check
    ```
 
 4. Add the server to your MCP client and restart the client if it does not refresh its tool list. Start with `session_info` and check the active project name.
@@ -36,7 +36,7 @@ Merge this server into your existing `mcpServers` object.
   "mcpServers": {
     "clo": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Dpsley/clo3d-mcp@v0.1.1", "clo-mcp"]
+      "args": ["--from", "git+https://github.com/Dpsley/clo3d-mcp@v0.1.2", "clo-mcp"]
     }
   }
 }

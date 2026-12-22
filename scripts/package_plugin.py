@@ -28,9 +28,28 @@ def config(name):
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
 
+def validate_interface(manifest):
+    """Enforce desktop importer checks that CLI installation alone can miss."""
+    ui = manifest.get("interface")
+    if not isinstance(ui, dict):
+        raise TypeError("Missing interface")
+    for field in ("capabilities", "defaultPrompt", "screenshots"):
+        values = ui.get(field)
+        if not isinstance(values, list) or not all(isinstance(s, str) and s.strip() for s in values):
+            raise ValueError(f"interface.{field} must be a list of strings")
+    if not ui["capabilities"]:
+        raise ValueError("Declare the server's read and write capabilities")
+    if len(ui["defaultPrompt"]) > 3 or any(len(s) > 512 for s in ui["defaultPrompt"]):
+        raise ValueError("Invalid starter prompts")
+    for path in ui["screenshots"]:
+        if not path.startswith("./") or path[2:] not in FILES:
+            raise ValueError(f"Screenshot missing from plugin: {path}")
+
+
 def package(dest, *, update_pin=False):
     codex = config(".codex-plugin/plugin.json")
     claude = config(".claude-plugin/plugin.json")
+    validate_interface(codex)
     name, version = codex["name"], codex["version"]
     if (name, version) != (claude["name"], claude["version"]):
         raise ValueError("Manifest names or versions differ")
