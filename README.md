@@ -50,6 +50,13 @@ For a tee, try a 980 mm chest, 100 mm total ease, 450 mm shoulder span and 225 m
 
 This layout uses `draft_tshirt`, `nest_plan` and `draw_plan`. Numbers inside panels identify the pieces. Circles identify the edges on each piece. Dashed lines mark folds.
 
+## Drape the tee
+
+1. Load a compatible avatar and check `arrangement_points`. The placement preset looks for torso, upper arm and collar points by name.
+2. Run `arrange_block` with `block="tshirt"` and the piece mapping returned by `apply_plan`. Review the placements, then run with `apply=true`. Left and right refer to the wearer.
+3. Use `preview_3d` to check the initial placement. `settle` advances the simulation in short runs until the bounding box stabilizes or the step budget is spent.
+4. Inspect the result with `fit_report`. Adjust placements with `arrange_batch` and keep useful ones with `capture_placement`.
+
 ## First fitting
 
 1. Call `session_info`, then `list_patterns`. Indices start at zero.

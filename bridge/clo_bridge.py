@@ -317,6 +317,9 @@ class Garment:
             u.SetStressMapStatus(mode == "stress")
             u.SetStrainMapStatus(mode == "strain")
             return {"mode": mode}
+        if op == "reset_arrangement":
+            u.ResetClothArrangement()
+            return {"reset": True}
         if op == "remove_all_pins":
             count = p.GetPinListSize()
             p.RemoveAllPins()

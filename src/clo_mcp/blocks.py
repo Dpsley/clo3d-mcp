@@ -107,7 +107,8 @@ def tee(chest, length, shoulders, neck, sleeve, opening, ease, depth, rib):
         neck_edges += [(key, edge, cubic(*neck_left)) for edge in (3, 4)]
         draft.add(key, key.title(), left + other(left), [[[-w+3, 22], [w-3, 22]]])
     draft.seams.extend(seam("front", i, "back", 7-i) for i in (0, 2, 5, 7))
-    for key, left in (("left", True), ("right", False)):
+    # Garment left is the wearer's left, on the right of a front view.
+    for key, left in (("left", False), ("right", True)):
         profile = [[-opening/2, 0], *half(radius)]
         guide = min(18, (sleeve-cap)*.55)
         inset = opening/2+(radius-opening/2)*guide/(sleeve-cap) - 3
