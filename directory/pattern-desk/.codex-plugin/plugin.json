@@ -1,0 +1,47 @@
+{
+  "name": "pattern-desk",
+  "version": "0.1.4",
+  "description": "Review garment construction from supplied measurements, pattern diagrams and fitting photos. Check seam lengths, garment ease, plaid alignment and sample notes.",
+  "author": {
+    "name": "Dpsley",
+    "url": "https://github.com/Dpsley"
+  },
+  "homepage": "https://github.com/Dpsley/clo3d-mcp/tree/main/directory/pattern-desk",
+  "repository": "https://github.com/Dpsley/clo3d-mcp",
+  "license": "MIT",
+  "keywords": [
+    "sewing",
+    "pattern making",
+    "fit",
+    "seams",
+    "garment design",
+    "plaid"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Pattern Desk",
+    "shortDescription": "Check garment fit and seams",
+    "longDescription": "A garment review desk for pattern makers, costume artists and home sewists. Bring fitting photos, flat measurements or a sewing diagram. Compare finished ease, check seam lengths between notches, align shirt checks and turn fitting notes into a sample review. The plugin works with material you share in the conversation. It cannot open native project files, run simulations or edit a garment in a desktop application.",
+    "developerName": "Dpsley",
+    "category": "Creativity",
+    "capabilities": [
+      "Review garment fit",
+      "Check sewing lengths",
+      "Plan plaid alignment",
+      "Calculate wearing ease",
+      "Prepare sample notes"
+    ],
+    "websiteURL": "https://github.com/Dpsley/clo3d-mcp/tree/main/directory/pattern-desk",
+    "supportURL": "https://github.com/Dpsley/clo3d-mcp/issues",
+    "privacyPolicyURL": "https://github.com/Dpsley/clo3d-mcp/blob/main/directory/pattern-desk/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/Dpsley/clo3d-mcp/blob/main/directory/pattern-desk/LICENSE",
+    "brandColor": "#115B55",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/logo.svg",
+    "defaultPrompt": [
+      "Review these trouser photos and suggest one change to test on the next sample.",
+      "Check these sleeve cap and armhole measurements between the notches.",
+      "Help match the checks across a shirt placket and chest pocket."
+    ]
+  }
+}

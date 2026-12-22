@@ -8,6 +8,10 @@ Draft garments from measurements, sew them in CLO and verify the actual seam len
 
 Five panels, 15 seams, 13,569 triangles. This tee was drafted through MCP, simulated in CLO and [rendered in Blender](examples/render_tee.py). The colors and lighting are part of the render.
 
+## Pattern Desk for the OpenAI directory
+
+[Pattern Desk](https://github.com/Dpsley/clo3d-mcp/tree/main/directory/pattern-desk) is a separate, skills-only package. Its five skills review measurements, seam lengths, plaid matching, fit photos and sample changes in a conversation. It cannot control CLO. Download the [directory ZIP](https://github.com/Dpsley/clo3d-mcp/releases/download/pattern-desk-v0.1.4/pattern-desk-openai-0.1.4.zip) or run `python scripts/package_directory.py`. The release tag contains just this package, so its GitHub source ZIP has the same plugin files.
+
 ## Install the plugin
 
 For an approved **OpenAI Platform** desktop submission, use [clo3d-mcp-openai-windows-0.1.3.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp-openai-windows-0.1.3.zip). It bundles the server and its libraries for Windows x64 with Python 3.12. [Local MCP submissions](https://developers.openai.com/plugins/deploy/desktop-only) require organization approval. The following instructions cover personal installation.
