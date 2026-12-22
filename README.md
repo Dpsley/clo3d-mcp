@@ -1,19 +1,38 @@
 # CLO 3D MCP
 
-A local MCP server for sewing patterns. Start with a flat outline and compare the edges you plan to sew, including any intentional ease.
+Inspect a garment while it's open in CLO. Pick two edges, compare their sewn lengths, and export a numbered pattern diagram before making changes.
+
+## Connect
+
+Use Python 3.10+ and [uv](https://docs.astral.sh/uv/). In CLO on Windows, open [clo_bridge.py](bridge/clo_bridge.py) in **Script → Script Editor** and run it once. Keep CLO open. The script runs on the application's event loop.
 
 ```sh
-uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp
+uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp --check
 ```
 
-The server uses stdio. The geometry tools work without a running CLO session.
+Register the stdio server with your client. For Codex:
 
-| Tool | Example | Result |
-| --- | --- | --- |
-| `check_outline` | `[[0,0],[0,42],[362,42],[362,0]]` | A 152.04 cm² cuff with an 808 mm perimeter |
-| `compare_seams` | 245 mm armhole, 251 mm sleeve cap, 6 mm of ease | 0 mm residual |
+```sh
+codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp
+```
 
-Coordinates are in millimeters. Edge zero connects the first two vertices. The last edge closes the outline.
+If you already run a compatible native CLO bridge, append `--backend native` to both commands. That adapter uses the existing bridge's local mailbox. Don't start a second listener on that mailbox. Append `--read-only` for inspection without editing or file export.
+
+## First fitting
+
+1. Call `session_info`, then `list_patterns`. Indices start at zero.
+2. Use `pattern_diagram` to label the edges. Curves in the diagram are control polygons. Use `inspect_pattern` for the actual arc lengths.
+3. Compare a 245 mm armhole and a 251 mm sleeve cap with `compare_seams(245, 251, 6)`. The residual is zero because the sleeve includes 6 mm of ease.
+4. Run `inspect_seams` to check partial and reversed seams. A mismatch is a reason to inspect the cut, not an instruction to shorten it.
+5. Use `mesh_budget` to find dense pieces and `export_views` for front, back and side views. `export_mesh` writes thin garments without their avatars by default.
+
+`check_outline` and `compare_seams` also work offline. For example, `[[0,0],[0,42],[362,42],[362,0]]` is a cuff with an 808 mm perimeter. Do not repeat the first vertex.
+
+## Files and compatibility
+
+Outputs go to new folders under `~/Documents/CLO-MCP`. Set `CLO_MCP_WORKSPACE` in both CLO and the server to choose another folder. A checkpoint uses Save As, so check the active path before saving again. A timeout does not retry the command. Look for an open dialog before continuing.
+
+The native adapter has been exercised in CLO 2025.2.236 on Windows. The standalone script is tested against the local protocol. Neither connection exposes a generic Python execution command or opens a network port. Trust only local clients you want to operate your CLO session.
 
 ## Development
 
