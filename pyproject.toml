@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dpsley-clo3d-mcp"
+version = "0.1.0"
+description = "Inspect, draft and fit sewing patterns in CLO 3D over MCP."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Dpsley"}]
+dependencies = ["mcp>=1.26,<2"]
+
+[project.urls]
+Source = "https://github.com/Dpsley/clo3d-mcp"
+Issues = "https://github.com/Dpsley/clo3d-mcp/issues"
+
+[project.scripts]
+clo-mcp = "clo_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/clo_mcp"]
