@@ -2,7 +2,7 @@
 
 Draft garments from measurements, sew them in CLO and verify the actual seam lengths through the Model Context Protocol.
 
-[Tool reference](docs/tools.md) · [Client setup](docs/setup.md) · [Releases](https://github.com/Dpsley/clo3d-mcp/releases)
+[Pattern Desk website](https://clo3d-mcp.gauzyagate7.chatgpt.site/en.html) · [Tool reference](docs/tools.md) · [Client setup](docs/setup.md) · [Releases](https://github.com/Dpsley/clo3d-mcp/releases)
 
 ![A draped teal tee and its triangular simulation mesh](examples/tee.png)
 
@@ -14,7 +14,7 @@ Five panels, 15 seams, 13,569 triangles. This tee was drafted through MCP, simul
 
 ## Install the plugin
 
-For an approved **OpenAI Platform** desktop submission, use [clo3d-mcp-openai-windows-0.1.3.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp-openai-windows-0.1.3.zip). It bundles the server and its libraries for Windows x64 with Python 3.12. [Local MCP submissions](https://developers.openai.com/plugins/deploy/desktop-only) require organization approval. The following instructions cover personal installation.
+For an approved **OpenAI Platform** desktop submission, use [clo3d-mcp-openai-windows-0.1.3-site.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp-openai-windows-0.1.3-site.zip). It bundles the server and its libraries for Windows x64 with Python 3.12. [Local MCP submissions](https://developers.openai.com/plugins/deploy/desktop-only) require organization approval. The following instructions cover personal installation.
 
 Download [clo3d-mcp-plugin-0.1.3.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp-plugin-0.1.3.zip) and import the ZIP in your plugin manager. Use [clo3d-mcp.plugin](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp.plugin) if it asks for a `.plugin` file. Both contain the same files. GitHub's automatic source archives are for development.
 

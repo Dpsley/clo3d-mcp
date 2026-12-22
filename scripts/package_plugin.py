@@ -9,6 +9,8 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+PROJECT_URL = "https://github.com/Dpsley/clo3d-mcp"
+WEBSITE = "https://clo3d-mcp.gauzyagate7.chatgpt.site/en.html"
 FILES = (
     ".codex-plugin/plugin.json",
     "assets/logo.svg",
@@ -61,7 +63,10 @@ def validate_interface(manifest):
         raise ValueError("Use the Creativity directory category for this plugin")
     for key in ("websiteURL", "supportURL", "termsOfServiceURL", "privacyPolicyURL"):
         url = ui.get(key, "")
-        if not url.startswith("https://github.com/Dpsley/clo3d-mcp") or len(url) > 1024:
+        on_github = isinstance(url, str) and (url == PROJECT_URL or url.startswith(PROJECT_URL + "/"))
+        if not on_github and not (key == "websiteURL" and url == WEBSITE):
+            raise ValueError(f"Invalid interface.{key}")
+        if len(url) > 1024 or any(c.isspace() for c in url):
             raise ValueError(f"Invalid interface.{key}")
     for key in ("logo", "composerIcon"):
         path = ui.get(key, "")

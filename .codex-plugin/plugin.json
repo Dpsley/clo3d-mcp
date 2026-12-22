@@ -5,7 +5,7 @@
   "author": {
     "name": "Dpsley"
   },
-  "homepage": "https://github.com/Dpsley/clo3d-mcp",
+  "homepage": "https://clo3d-mcp.gauzyagate7.chatgpt.site/en.html",
   "repository": "https://github.com/Dpsley/clo3d-mcp",
   "license": "MIT",
   "keywords": [
@@ -22,7 +22,7 @@
     "longDescription": "Draft patterns from measurements, sew panels, inspect a simulated garment and export meshes or printable cuts. Designed for pattern makers and 3D artists working in CLO. Live editing needs a local CLO session and bridge. The bundled Windows edition uses Python 3.12 x64. This is an independent integration by Dpsley.",
     "developerName": "Dpsley",
     "category": "Creativity",
-    "websiteURL": "https://github.com/Dpsley/clo3d-mcp",
+    "websiteURL": "https://clo3d-mcp.gauzyagate7.chatgpt.site/en.html",
     "defaultPrompt": [
       "Inspect the active CLO project for mismatched seams.",
       "Draft a T-shirt from my measurements and preview the cut.",

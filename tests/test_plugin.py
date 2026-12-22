@@ -36,6 +36,18 @@ class PluginTests(unittest.TestCase):
                     self.assertNotIn("..", Path(path).parts)
                     self.assertNotIn("\\", path)
 
+    def test_project_website(self):
+        manifest = config(".codex-plugin/plugin.json")
+        homepage = manifest["homepage"]
+        self.assertEqual(homepage, "https://clo3d-mcp.gauzyagate7.chatgpt.site/en.html")
+        self.assertEqual(config(".claude-plugin/plugin.json")["homepage"], homepage)
+        self.assertEqual(manifest["interface"]["websiteURL"], homepage)
+        self.assertEqual(manifest["repository"], "https://github.com/Dpsley/clo3d-mcp")
+        for field, url in (("privacyPolicyURL", homepage), ("websiteURL", homepage + ".invalid"),
+                           ("websiteURL", manifest["repository"] + "-fork"), ("websiteURL", None)):
+            with self.subTest(field=field, url=url), self.assertRaises(ValueError):
+                validate_interface({"interface": {**manifest["interface"], field: url}})
+
     def test_desktop_manifest(self):
         manifest = config(".codex-plugin/plugin.json")
         validate_interface(manifest)
