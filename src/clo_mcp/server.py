@@ -6,7 +6,7 @@ import os
 from mcp.server.fastmcp import FastMCP
 
 from .geometry import outline, seam_fit
-from . import inspection, files, edit
+from . import inspection, files, edit, plan
 from .session import Session
 from .transport import Link
 
@@ -41,6 +41,7 @@ def main():
     inspection.register(mcp, scene)
     files.register(mcp, scene)
     edit.register(mcp, scene)
+    plan.register(mcp, scene)
     mcp.run(transport="stdio")
 
 

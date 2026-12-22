@@ -18,6 +18,14 @@ codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp
 
 If you already run a compatible native CLO bridge, append `--backend native` to both commands. That adapter uses the existing bridge's local mailbox. Don't start a second listener on that mailbox. Append `--read-only` for inspection without editing or file export.
 
+## Cut and sew a pouch
+
+Open a spare CLO project. Pass the contents of [pouch.json](examples/pouch.json) as the `plan` argument to `preview_plan`. It checks two panels and five seams offline. Edge 0 on each panel stays open.
+
+Pass the same plan to `apply_plan` with `apply=true`. The server saves a checkpoint, cuts both pieces, adds the fold guides and reads back the edge positions before sewing. Run `inspect_seams` to verify the result. If an operation stops partway through, inspect the reported piece indices before retrying. CLO does not supply an atomic undo for a multi-step draft.
+
+Use `trace_plan` to recover an existing cut. It lists partial or turned seams that need manual work. `resize_plan` scales the outlines and their guides, then reports where the new sizes no longer match. Curved seams use CLO's arc lengths before stitching.
+
 ## First fitting
 
 1. Call `session_info`, then `list_patterns`. Indices start at zero.

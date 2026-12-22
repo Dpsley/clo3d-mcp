@@ -10,7 +10,10 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [{name = "Dpsley"}]
-dependencies = ["mcp>=1.26,<2"]
+dependencies = [
+    "mcp>=1.26,<2",
+    "pydantic>=2.11,<3",
+]
 
 [project.urls]
 Source = "https://github.com/Dpsley/clo3d-mcp"

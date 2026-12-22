@@ -43,13 +43,15 @@ def vertices(points, closed=True):
     return result
 
 
-def create(scene, name, points, fabric=None, distance=15):
+def create(scene, name, points, fabric=None, distance=15, expected=None):
     name = text(name)
     checked = vertices(points)
     number(distance, 2, 100)
     if fabric is not None:
         scene.index("fabric", fabric)
     before = scene.query("get_project_info")["pattern_count"]
+    if expected is not None and before != expected:
+        raise BridgeError("Pattern count changed while cutting. Inspect the active document.")
     scene.change("create_pattern", points=checked)
     after = scene.query("get_project_info")["pattern_count"]
     if after != before + 1:

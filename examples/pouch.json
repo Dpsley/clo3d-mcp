@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "panels": [
+    {
+      "key": "front",
+      "name": "Pouch front",
+      "points": [[0, 180], [144, 180], [144, 18], [126, 0], [18, 0], [0, 18]],
+      "internal": [{"points": [[3, 157], [141, 157]]}],
+      "particle_mm": 9
+    },
+    {
+      "key": "back",
+      "name": "Pouch back",
+      "points": [[208, 180], [352, 180], [352, 18], [334, 0], [226, 0], [208, 18]],
+      "internal": [{"points": [[211, 157], [349, 157]]}],
+      "particle_mm": 9
+    }
+  ],
+  "seams": [
+    {"a": {"piece": "front", "edge": 1}, "b": {"piece": "back", "edge": 5}},
+    {"a": {"piece": "front", "edge": 2}, "b": {"piece": "back", "edge": 4}},
+    {"a": {"piece": "front", "edge": 3}, "b": {"piece": "back", "edge": 3}},
+    {"a": {"piece": "front", "edge": 4}, "b": {"piece": "back", "edge": 2}},
+    {"a": {"piece": "front", "edge": 5}, "b": {"piece": "back", "edge": 1}}
+  ]
+}
