@@ -11,6 +11,10 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     ".codex-plugin/plugin.json",
+    "assets/logo.svg",
+    "assets/icon.svg",
+    "docs/privacy.md",
+    "docs/terms.md",
     ".claude-plugin/plugin.json",
     ".mcp.json",
     ".agents/plugins/marketplace.json",
@@ -33,17 +37,36 @@ def validate_interface(manifest):
     ui = manifest.get("interface")
     if not isinstance(ui, dict):
         raise TypeError("Missing interface")
-    for field in ("capabilities", "defaultPrompt", "screenshots"):
+    if "screenshots" in ui:
+        raise ValueError("Remove interface.screenshots from the plugin manifest")
+    for field in ("capabilities", "defaultPrompt"):
         values = ui.get(field)
         if not isinstance(values, list) or not all(isinstance(s, str) and s.strip() for s in values):
             raise ValueError(f"interface.{field} must be a list of strings")
     if not ui["capabilities"]:
         raise ValueError("Declare the server's read and write capabilities")
-    if len(ui["defaultPrompt"]) > 3 or any(len(s) > 512 for s in ui["defaultPrompt"]):
+    if len(ui["capabilities"]) > 20 or any(len(s) > 120 or "\n" in s for s in ui["capabilities"]):
+        raise ValueError("Invalid capability label")
+    prompts = ui["defaultPrompt"]
+    if len(prompts) > 3 or any(len(s) > 128 or "\n" in s or "@" in s for s in prompts):
         raise ValueError("Invalid starter prompts")
-    for path in ui["screenshots"]:
-        if not path.startswith("./") or path[2:] not in FILES:
-            raise ValueError(f"Screenshot missing from plugin: {path}")
+    if len({" ".join(s.casefold().split()) for s in prompts}) != len(prompts):
+        raise ValueError("Duplicate starter prompts")
+    for field, limit in (("displayName", 30), ("shortDescription", 30),
+                         ("longDescription", 4000), ("developerName", 80)):
+        value = ui.get(field)
+        if not isinstance(value, str) or not value.strip() or len(value) > limit:
+            raise ValueError(f"Invalid interface.{field}")
+    if ui.get("category") != "Creativity":
+        raise ValueError("Use the Creativity directory category for this plugin")
+    for key in ("websiteURL", "supportURL", "termsOfServiceURL", "privacyPolicyURL"):
+        url = ui.get(key, "")
+        if not url.startswith("https://github.com/Dpsley/clo3d-mcp") or len(url) > 1024:
+            raise ValueError(f"Invalid interface.{key}")
+    for key in ("logo", "composerIcon"):
+        path = ui.get(key, "")
+        if not path.startswith("./assets/") or path[2:] not in FILES:
+            raise ValueError(f"Missing interface.{key} asset")
 
 
 def package(dest, *, update_pin=False):

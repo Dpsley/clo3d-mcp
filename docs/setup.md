@@ -4,9 +4,9 @@ The server runs as a local stdio process. A separate bridge inside CLO performs 
 
 ## Plugin installation
 
-The [release page](https://github.com/Dpsley/clo3d-mcp/releases/tag/v0.1.2) includes the plugin ZIP and the equivalent `.plugin` file. Follow the [plugin instructions](../README.md#install-the-plugin) for the packaged integration. The following JSON and terminal commands are for manual registration.
+The [release page](https://github.com/Dpsley/clo3d-mcp/releases/tag/v0.1.3) includes the plugin ZIP and the equivalent `.plugin` file. Follow the [plugin instructions](../README.md#install-the-plugin) for the packaged integration. The following JSON and terminal commands are for manual registration.
 
-If you see **Invalid plugin package**, import `clo3d-mcp-plugin-0.1.2.zip` directly. The archive root must contain `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.mcp.json` and `skills/clo3d/SKILL.md`. A wheel, source tarball or Python script cannot be installed by a plugin importer.
+If you see **Invalid plugin package**, import `clo3d-mcp-plugin-0.1.3.zip` directly. The archive root must contain `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.mcp.json` and `skills/clo3d/SKILL.md`. A wheel, source tarball or Python script cannot be installed by a plugin importer.
 
 The plugin uses `--backend auto`. To select one bridge explicitly, use the manual instructions below. If a freshly installed client cannot launch `uvx`, check its PATH and restart it. For the CLI installer, `codex mcp list` should include `clo3d-patterns`.
 
@@ -15,14 +15,14 @@ The plugin uses `--backend auto`. To select one bridge explicitly, use the manua
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. Run this command in a terminal.
 
    ```sh
-   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.2 clo-mcp --install-bridge
+   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.3 clo-mcp --install-bridge
    ```
 
 2. Open the printed Python file in CLO using **Edit → Python Script** and run it. Repeat this step after restarting CLO. The script uses the Python runtime supplied by the app.
 3. Check connectivity with the following command.
 
    ```sh
-   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.2 clo-mcp --check
+   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.3 clo-mcp --check
    ```
 
 4. Add the server to your MCP client and restart the client if it does not refresh its tool list. Start with `session_info` and check the active project name.
@@ -36,7 +36,7 @@ Merge this server into your existing `mcpServers` object.
   "mcpServers": {
     "clo": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Dpsley/clo3d-mcp@v0.1.2", "clo-mcp"]
+      "args": ["--from", "git+https://github.com/Dpsley/clo3d-mcp@v0.1.3", "clo-mcp"]
     }
   }
 }
@@ -76,6 +76,24 @@ uv run clo-mcp --list-tools
 uv run python -m unittest discover -s tests
 ```
 
+## OpenAI Platform
+
+The [OpenAI desktop build](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp-openai-windows-0.1.3.zip) is a Windows x64 package for organizations approved to submit local MCP servers. The server runs through the Windows Python launcher with CPython 3.12 x64. Runtime dependencies are included. The package does not install Python, CLO or any system service.
+
+1. Check [desktop submission eligibility](https://developers.openai.com/plugins/deploy/desktop-only). For eligible organizations the portal labels the desktop path **Skills only**. Include the local server from the first upload.
+2. Select the Windows ZIP itself. A warning that MCP configuration will be skipped means the submission would lose live CLO tools. Resolve eligibility before proceeding.
+3. Review the [listing requirements](https://developers.openai.com/plugins/deploy/submission-errors) and test results. Confirm the publisher identity matches the supplied URLs. Upload validation and directory approval are separate steps.
+
+To test a download, extract the package to an empty folder. From that folder run
+
+```powershell
+py -3.12 -I -S -B -X utf8 server/run.py --version
+py -3.12 -I -S -B -X utf8 server/run.py --list-tools
+py -3.12 -I -S -B -X utf8 server/run.py --backend auto --check
+```
+
+The first two commands work offline. For the last one, first open CLO with a compatible native bridge or run the included `bridge/clo_bridge.py` via **Edit → Python Script**. Review [privacy](privacy.md) and [terms](terms.md) before sharing projects or exports.
+
 ## Build a release
 
 Keep the package and both plugin manifests on the same version. Update the versioned download links, then run
@@ -86,6 +104,8 @@ uv run --frozen python scripts/package_plugin.py --update-pin
 uv run --frozen python -m unittest discover -s tests
 uv build --sdist
 ```
+
+On Windows with CPython 3.12 x64 installed, run `python scripts/build_openai.py` last. The script resolves libraries from the hashed lockfile in a temporary directory, copies runtime files and license notices, and checks the final ZIP against the documented archive limits.
 
 Commit the resulting `.mcp.json` before tagging. Upload the exact wheel used to generate the pin. The ZIP and `.plugin` files in `dist/` are identical. Running the packaging script without `--update-pin` keeps the committed wheel reference.
 

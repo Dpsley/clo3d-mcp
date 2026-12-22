@@ -1,6 +1,6 @@
 {
   "name": "clo3d-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Draft, sew and fit garments in CLO 3D. Check seam lengths, inspect the drape and export patterns or meshes.",
   "author": {
     "name": "Dpsley"

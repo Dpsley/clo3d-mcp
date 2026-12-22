@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dpsley-clo3d-mcp"
-version = "0.1.2"
+version = "0.1.3"
 description = "Inspect, draft and fit sewing patterns in CLO 3D over MCP."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -6,9 +6,11 @@ import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from clo_mcp.transport import active_backend
+from scripts.build_openai import ASSETS, LOCAL, check_members
 from scripts.package_plugin import FILES, ROOT, config, package, validate_interface
 
 
@@ -38,8 +40,11 @@ class PluginTests(unittest.TestCase):
         manifest = config(".codex-plugin/plugin.json")
         validate_interface(manifest)
         self.assertEqual(manifest["interface"]["capabilities"], ["Read", "Write"])
-        self.assertIsInstance(manifest["interface"]["screenshots"], list)
-        for field in ("capabilities", "defaultPrompt", "screenshots"):
+        self.assertNotIn("screenshots", manifest["interface"])
+        for unwanted in (None, [], ["./example.png"]):
+            with self.assertRaisesRegex(ValueError, "Remove interface[.]screenshots"):
+                validate_interface({"interface": {**manifest["interface"], "screenshots": unwanted}})
+        for field in ("capabilities", "defaultPrompt"):
             for bad in (None, "Read", {}, [True], ["Read", 0], [""]):
                 with self.subTest(field=field, bad=bad):
                     entry = dict(manifest["interface"])
@@ -49,6 +54,31 @@ class PluginTests(unittest.TestCase):
                         entry[field] = bad
                     with self.assertRaisesRegex(ValueError, "interface[.]" + field):
                         validate_interface({"interface": entry})
+
+    def test_submission_limits_and_icons(self):
+        manifest = config(".codex-plugin/plugin.json")
+        ui = manifest["interface"]
+        for field in ("composerIcon", "logo"):
+            name = ui[field].removeprefix("./")
+            self.assertIn(name, ASSETS)
+            self.assertIn(name, FILES)
+            svg = ElementTree.fromstring((ROOT / name).read_bytes())
+            self.assertEqual(svg.tag, "{http://www.w3.org/2000/svg}svg")
+            self.assertGreaterEqual(int(svg.get("width")), 48)
+            self.assertEqual(svg.get("width"), svg.get("height"))
+        for changes in ({"category": "Design"}, {"shortDescription": "x" * 31},
+                        {"logo": "./missing.png"}, {"defaultPrompt": ["x" * 129]},
+                        {"defaultPrompt": ["Check  fit", "check fit"]}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_interface({"interface": {**ui, **changes}})
+        server = LOCAL["mcpServers"]["clo3d-patterns"]
+        self.assertEqual(server["type"], "stdio")
+        self.assertIn("${PLUGIN_ROOT}/server/run.py", server["args"])
+        self.assertFalse(any("https:" in arg for arg in server["args"]))
+        with tempfile.TemporaryDirectory() as temp:
+            bundle, _ = package(Path(temp))
+            with ZipFile(bundle) as archive:
+                self.assertEqual(check_members(archive)[0], len(FILES))
 
     def test_installer_and_server_match(self):
         manifest = config(".codex-plugin/plugin.json")
