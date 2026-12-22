@@ -5,7 +5,7 @@ from typing import Literal
 
 from .geometry import outline, seam_fit
 from .inspection import EDIT, READ
-from .session import local_file, ensure_file
+from .session import ensure_file, local_file
 from .transport import BridgeError
 
 

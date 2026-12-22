@@ -1,9 +1,9 @@
 """Compact OBJ delivery. Preserve independent position, UV and normal index streams."""
 
-from array import array
-from pathlib import Path
 import math
 import shutil
+from array import array
+from pathlib import Path
 from typing import Literal
 
 from .edit import number

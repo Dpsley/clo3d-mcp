@@ -1,6 +1,6 @@
-from struct import unpack
 import unittest
 import zlib
+from struct import unpack
 
 from clo_mcp.weave import Weave, tiles
 

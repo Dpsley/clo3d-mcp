@@ -1,6 +1,6 @@
 import unittest
 
-from clo_mcp.construction import inside, _begin
+from clo_mcp.construction import _begin, inside
 
 
 class ConstructionTests(unittest.TestCase):

@@ -4,7 +4,7 @@ from xml.etree import ElementTree
 
 from clo_mcp.blocks import tee
 from clo_mcp.diagram import plan_map
-from clo_mcp.marker import nested, Roll
+from clo_mcp.marker import Roll, nested
 from clo_mcp.plan import Plan
 
 

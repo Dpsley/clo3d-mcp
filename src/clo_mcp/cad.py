@@ -1,12 +1,12 @@
 """Read back ASCII DXF blocks, including the layer-one pattern boundary."""
 
-from collections import Counter
 import math
+from collections import Counter
 from typing import Literal
 
 from .edit import number
 from .inspection import EDIT, READ, WRITE
-from .session import local_file, ensure_file
+from .session import ensure_file, local_file
 from .textile import require
 
 

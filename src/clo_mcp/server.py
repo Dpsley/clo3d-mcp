@@ -2,15 +2,35 @@
 
 import argparse
 import asyncio
-from importlib.metadata import version
 import json
 import os
-from pathlib import Path
 import sys
+from importlib.metadata import version
+from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 
-from . import archive, arrangement, assembly, blocks, cad, construction, delivery, diagram, edit, files, inspection, marker, measure, mesh, plan, printout, proofs, textile, weave
+from . import (
+    archive,
+    arrangement,
+    assembly,
+    blocks,
+    cad,
+    construction,
+    delivery,
+    diagram,
+    edit,
+    files,
+    inspection,
+    marker,
+    measure,
+    mesh,
+    plan,
+    printout,
+    proofs,
+    textile,
+    weave,
+)
 from .geometry import outline, seam_fit
 from .session import Session, workspace
 from .transport import BridgeError, Link

@@ -1,6 +1,7 @@
 """Read tools deliberately return small, addressable slices of the scene."""
 
 from mcp.types import ToolAnnotations
+
 from .geometry import seam_fit
 
 READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)

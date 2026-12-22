@@ -1,9 +1,9 @@
 """Small, periodic weave studies. The tile repeats on full yarn boundaries."""
 
+import zlib
 from math import cos, sin, tau
 from struct import pack
 from typing import Literal
-import zlib
 
 from mcp.server.fastmcp import Image
 from pydantic import Field

@@ -1,6 +1,7 @@
 from unittest import TestCase
+
 from clo_mcp.book import Book
-from clo_mcp.edit import vertices, sew
+from clo_mcp.edit import sew, vertices
 
 
 def rectangle(x0, uid):

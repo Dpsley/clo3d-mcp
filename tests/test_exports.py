@@ -1,6 +1,6 @@
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 
 from clo_mcp.cad import inspect
 from clo_mcp.proofs import captures, gallery, inline

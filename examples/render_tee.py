@@ -3,8 +3,8 @@
 blender --background --factory-startup --python render_tee.py -- garment.obj proof.png
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import bmesh
 import bpy

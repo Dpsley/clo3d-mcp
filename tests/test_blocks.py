@@ -33,6 +33,7 @@ class BlockTests(unittest.TestCase):
 
     def test_observed_direction_and_ease(self):
         from types import SimpleNamespace
+
         from clo_mcp.blocks import seam
         left = dict(piece=2, inner=None, spans=[dict(edge=1)], mm=106, forward=True)
         right = dict(piece=1, inner=None, spans=[dict(edge=2)], mm=100, forward=False)

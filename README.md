@@ -2,6 +2,8 @@
 
 Draft garments from measurements, sew them in CLO and verify the actual seam lengths through the Model Context Protocol.
 
+[Tool reference](docs/tools.md) · [Client setup](docs/setup.md) · [Releases](https://github.com/Dpsley/clo3d-mcp/releases)
+
 ![A draped teal tee and its triangular simulation mesh](examples/tee.png)
 
 Five panels, 15 seams, 13,569 triangles. This tee was drafted through MCP, simulated in CLO and [rendered in Blender](examples/render_tee.py). The colors and lighting are part of the render.
@@ -11,19 +13,19 @@ Five panels, 15 seams, 13,569 triangles. This tee was drafted through MCP, simul
 Use Python 3.10+ and [uv](https://docs.astral.sh/uv/). Copy the bundled script to the workspace.
 
 ```sh
-uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp --install-bridge
+uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.0 clo-mcp --install-bridge
 ```
 
 In CLO on Windows, open the printed file with [Edit → Python Script](https://developer.clo3d.com/python.html) and run it once per session. Keep CLO open. The [script](bridge/clo_bridge.py) runs on the application's event loop.
 
 ```sh
-uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp --check
+uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.0 clo-mcp --check
 ```
 
 Register the stdio server with your client. For Codex, run
 
 ```sh
-codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp
+codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.0 clo-mcp
 ```
 
 If you already run a compatible native CLO bridge, append `--backend native` to both commands. That adapter uses the existing bridge's local mailbox. Don't start a second listener on that mailbox. Append `--read-only` for inspection without editing or file export.

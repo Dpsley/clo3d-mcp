@@ -1,12 +1,11 @@
 """Scene access, workspace boundaries and verified file outputs."""
 
-from pathlib import Path
-import json
 import os
 import re
 import time
 import uuid
 import zipfile
+from pathlib import Path
 
 from .book import Book
 from .transport import BridgeError, Link

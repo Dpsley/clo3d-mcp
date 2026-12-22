@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from math import ceil, dist
+
 from pydantic import Field
 
 from .edit import number

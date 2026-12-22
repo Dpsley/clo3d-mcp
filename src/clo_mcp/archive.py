@@ -1,13 +1,13 @@
 """Project history and single-file garment delivery."""
 
-from collections import Counter
 import json
-from pathlib import Path
 import shutil
 import zipfile
+from collections import Counter
+from pathlib import Path
 
 from .edit import number
-from .inspection import READ, EDIT, WRITE
+from .inspection import EDIT, READ, WRITE
 from .session import ensure_file, local_file
 from .transport import BridgeError
 

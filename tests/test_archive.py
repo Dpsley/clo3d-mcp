@@ -1,13 +1,13 @@
-from io import BytesIO
 import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import unittest
 import uuid
 import zipfile
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from clo_mcp.archive import garment_from_project, inventory
-from clo_mcp.transport import Link, BridgeError
+from clo_mcp.transport import BridgeError, Link
 
 
 class ArchiveTests(unittest.TestCase):

@@ -1,11 +1,11 @@
 import json
-from pathlib import Path
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
 
 from pydantic import ValidationError
 
-from clo_mcp.plan import Plan, apply_plan, preview, split_lines, transform, _live_checks
+from clo_mcp.plan import Plan, _live_checks, apply_plan, preview, split_lines, transform
 
 
 def sample():

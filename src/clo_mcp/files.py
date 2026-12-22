@@ -1,6 +1,7 @@
 from typing import Literal
-from .inspection import WRITE, EDIT
-from .session import local_file, ensure_file
+
+from .inspection import EDIT, WRITE
+from .session import ensure_file, local_file
 
 
 def register(server, scene):

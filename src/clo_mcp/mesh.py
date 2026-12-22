@@ -1,8 +1,8 @@
 """Read local geometry only. OBJ commands and external references are never executed."""
 
+import math
 from array import array
 from collections import Counter
-import math
 from pathlib import Path
 from typing import Literal
 

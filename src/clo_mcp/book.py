@@ -4,7 +4,6 @@ CLO stores each end of a seam as a fraction of a whole outline or internal
 shape. A seam may cover several edges, part of an edge, or run in reverse.
 """
 
-from collections import defaultdict
 from math import dist, isfinite
 from statistics import median
 

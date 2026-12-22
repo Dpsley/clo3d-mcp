@@ -4,14 +4,14 @@ The bundled CLO script takes ownership of a request by renaming it before
 invoking CLO. A timeout is not a reason to run the operation a second time.
 """
 
-from contextlib import contextmanager
 import json
 import os
-from pathlib import Path
 import tempfile
 import threading
 import time
 import uuid
+from contextlib import contextmanager
+from pathlib import Path
 
 
 class BridgeError(RuntimeError):

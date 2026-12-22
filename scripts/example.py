@@ -4,7 +4,7 @@ from pathlib import Path
 
 from clo_mcp.blocks import tee
 from clo_mcp.diagram import plan_map
-from clo_mcp.marker import nested, Roll
+from clo_mcp.marker import Roll, nested
 from clo_mcp.plan import Plan
 
 root = Path(__file__).resolve().parents[1]

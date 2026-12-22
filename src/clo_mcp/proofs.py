@@ -1,16 +1,16 @@
 """Inspect CLO's own pictures. Identical captures are reported, even when CLO returned success."""
 
+import json
 from hashlib import sha256
 from html import escape
 from io import BytesIO
-import json
 from typing import Literal
 
 from mcp.server.fastmcp import Image
 from PIL import Image as Raster
 
 from .edit import number
-from .inspection import WRITE, EDIT
+from .inspection import EDIT, WRITE
 from .session import ensure_file
 
 View = Literal["front", "back", "left", "right"]

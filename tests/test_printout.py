@@ -1,6 +1,6 @@
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 
 from clo_mcp.plan import Plan
 from clo_mcp.printout import grid, plot

@@ -1,14 +1,14 @@
-from pathlib import Path
+import json
 import tempfile
 import threading
 import time
 import unittest
 import uuid
-import json
+from pathlib import Path
 
 from bridge.clo_bridge import Listener
-from clo_mcp.transport import Link, BridgeError
 from clo_mcp.session import Session, local_file, safe_name
+from clo_mcp.transport import BridgeError, Link
 
 
 class Echo:

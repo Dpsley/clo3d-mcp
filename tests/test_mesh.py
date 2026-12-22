@@ -1,10 +1,9 @@
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 
 from clo_mcp.delivery import compact
 from clo_mcp.mesh import Mesh
-
 
 CLO = """mtllib garment.mtl
 v 0 0 0

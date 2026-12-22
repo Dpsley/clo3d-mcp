@@ -6,13 +6,12 @@ Python source. The bridge needs only the Python runtime included with CLO.
 
 import builtins
 import json
-import math
 import os
-from pathlib import Path
 import sys
 import tempfile
 import time
 import uuid
+from pathlib import Path
 
 STATE_KEY = "_dpsley_pattern_bridge"
 LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "state")
