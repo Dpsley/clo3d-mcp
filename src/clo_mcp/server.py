@@ -10,7 +10,7 @@ import sys
 
 from mcp.server.fastmcp import FastMCP
 
-from . import blocks, delivery, diagram, edit, files, inspection, marker, measure, mesh, plan
+from . import blocks, delivery, diagram, edit, files, inspection, marker, measure, mesh, plan, textile
 from .geometry import outline, seam_fit
 from .session import Session, workspace
 from .transport import BridgeError, Link
@@ -35,6 +35,7 @@ GROUPS = {
     "edit": (edit.register,),
     "files": (files.register,),
     "fit": (measure.register,),
+    "fabric": (textile.register,),
     "mesh": (mesh.register, delivery.register),
 }
 

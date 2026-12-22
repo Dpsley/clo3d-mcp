@@ -28,7 +28,7 @@ codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp
 
 If you already run a compatible native CLO bridge, append `--backend native` to both commands. That adapter uses the existing bridge's local mailbox. Don't start a second listener on that mailbox. Append `--read-only` for inspection without editing or file export.
 
-To load fewer tools, append `--group inspect --group draft` or combine any of `inspect`, `draft`, `edit`, `files`, `fit` and `mesh`. Run `clo-mcp --list-tools` to see the selected tools offline.
+To load fewer tools, append `--group inspect --group draft` or combine any of `inspect`, `draft`, `edit`, `files`, `fabric`, `fit` and `mesh`. Run `clo-mcp --list-tools` to see the selected tools offline.
 
 ## Cut and sew a pouch
 
@@ -66,6 +66,10 @@ For a tee, try a 980 mm chest, 100 mm total ease, 450 mm shoulder span and 225 m
 | Delivery | `checkpoint`, `open_project`, `export_views`, `export_mesh`, `export_fabric` |
 
 `button_pairs` reports actual fastening only when the connected API supports it. A sewn tack is never counted as a button. `fasten_buttons` previews by default. CLO 2025.2 does not expose the newer fastening calls through the tested bridge.
+
+## Fabrics
+
+Read `material_summary` and separate the back with `link_material` before applying independent face colors. `apply_palette` previews the changes and reads each color back after applying it. `fabric_physics` requires a complete set of values because CLO replaces the physical model. Use a measured fabric when those values are unknown. The reported weight and thickness do not establish that the drape is right.
 
 ## Measure an avatar
 

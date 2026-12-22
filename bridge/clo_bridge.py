@@ -118,6 +118,10 @@ class Garment:
                 ("buttonholes", u, "CreateButtonholesForButtonHeads"),
                 ("unfasten", u, "UnfastenAllButtons"), ("trim_buttons", u, "ConvertTrimsToButtons"),
                 ("partial_seams", p, "AddSeamlinePairGroupPartial"),
+                ("fabric_maps", f, "SetNormalMapImageGivenFilePath"),
+                ("fabric_finish", f, "SetRoughnessValueIntensity"),
+                ("colorway_copy", u, "CopyColorway"), ("colorway_name", u, "SetColorwayName"),
+                ("fabric_physics", f, "ChangeFabricWithJson"),
             ] if callable(getattr(api, fn, None))]
             return dict(in_clo3d=True, pong=True, implementation="clo-script", capabilities=caps,
                         button_api="button_pairs" in caps)
@@ -271,6 +275,61 @@ class Garment:
             return {"current_index": u.GetCurrentColorwayIndex()}
         if op == "add_fabric":
             return {"fabric_index": f.AddFabric(_path(q, (".zfab", ".jfab")))}
+        if op == "colorway_name":
+            cw = _index(q["index"], u.GetColorwayCount())
+            u.SetColorwayName(cw, str(q["name"])[:160])
+            return {"index": cw, "name": u.GetColorwayName(cw)}
+        if op == "colorway_copy":
+            before = u.GetColorwayCount()
+            new = u.CopyColorway(_index(q["index"], before), _index(q["link"], 3))
+            if not new or u.GetColorwayCount() != before+1:
+                raise RuntimeError("CLO did not confirm a new colorway")
+            u.SetColorwayName(new, str(q["name"])[:160])
+            return {"index": new, "name": u.GetColorwayName(new)}
+        if op == "set_fabric_information":
+            i = self.fabric(q)
+            if "name" in q:
+                f.SetFabricName(i, q["name"])
+            if "information" in q:
+                f.SetFabricInformation(i, q["information"])
+            return dict(name=f.GetFabricName(i), information=f.GetFabricInformation(i))
+        if op == "set_fabric_faces":
+            i = self.fabric(q)
+            side = _index(q["face"], 3)
+            if side == 0:
+                raise ValueError("Choose back or side")
+            linked = not bool(q["separate_material"])
+            f.SetUseSameMaterialAsFront(i, side, linked)
+            f.SetUseSameColorAsFront(i, side, linked)
+            return dict(face=side, same_material_as_front=f.GetUseSameMaterialAsFront(i, side),
+                        same_color_as_front=f.GetUseSameColorAsFront(i, side))
+        if op == "set_fabric_width":
+            i = self.fabric(q)
+            f.SetFabricWidth(i, _number(q["width_mm"], 40, 12000))
+            return {"width_mm": f.GetFabricWidth(i)}
+        if op == "change_fabric_with_json":
+            i = self.fabric(q)
+            path = _path(q, (".jfab",))
+            return {"changed": f.ChangeFabricWithJson(i, path)}
+        if op in ("set_fabric_texture", "fabric_map"):
+            i = self.fabric(q)
+            path = _path(q, (".png", ".jpg", ".jpeg", ".tif", ".tiff"))
+            channel = q.get("channel", "base")
+            functions = {"base": "BaseTexture", "normal": "Normal", "roughness": "Roughness",
+                         "metalness": "Metalness", "opacity": "Opacity", "displacement": "Displacement"}
+            name = functions[channel]
+            getattr(f, "Set"+name+"MapImageGivenFilePath")(path, i)
+            result = getattr(f, "Get"+name+"MapImageFilePath")(i)
+            return {"fabric_index": i, "channel": channel, "assigned": bool(result),
+                    "texture": Path(result).name if result else None}
+        if op == "fabric_finish":
+            i, face = self.fabric(q), _index(q.get("face", 0), 3)
+            if "roughness" in q:
+                f.SetRoughnessValueIntensity(i, face, int(_number(q["roughness"], 0, 100)))
+            if "metalness" in q:
+                f.SetMetalness(i, face, _number(q["metalness"], 0, 100))
+            return {"roughness": f.GetRoughnessValueIntensity(i, face),
+                    "metalness": f.GetMetalness(i, face)}
         if op == "set_fabric_color":
             i = self.fabric(q)
             rgb = [_number(q[k], 0, 255) / 255.0 for k in ("r", "g", "b")]
