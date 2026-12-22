@@ -73,10 +73,13 @@ This layout uses `draft_tshirt`, `nest_plan` and `draw_plan`. Numbers inside pan
 | --- | --- |
 | Pattern cutting | `create_pattern`, `duplicate_pattern`, `move_pattern`, `flip_pattern`, `add_internal`, `add_note` |
 | Layout | `nest_plan`, `draw_plan`, `cut_list`, `arrange_2d` |
-| Construction | `match_edges`, `sew_edges`, `topstitch`, `elastic`, `seam_tape`, `inspect_placket` |
+| Construction | `attach_pocket`, `attach_band`, `offset_guides`, `tack_row`, `sew_edges`, `topstitch`, `elastic`, `seam_tape` |
+| Inspection | `project_audit`, `inspect_assembly`, `open_edges`, `find_seam_candidates`, `measure_edge_run`, `inspect_placket` |
 | Fit | `place_pattern`, `pattern_settings`, `shrinkage`, `simulate`, `release_pins`, `fit_map` |
 | Materials | `import_fabric`, `assign_fabric`, `fabric_color`, `fabric_usage`, `select_colorway` |
 | Delivery | `checkpoint`, `open_project`, `export_views`, `export_mesh`, `export_fabric` |
+
+For a patch pocket, give `attach_pocket` a host piece index and the global 2D coordinates of the top left corner. It checks the pocket path against the host outline, creates a separate panel and sews the lower five edges. Place it in 3D before simulating. Use `inspect_assembly` to identify disconnected pieces and overlapped seams.
 
 `button_pairs` reports actual fastening only when the connected API supports it. A sewn tack is never counted as a button. `fasten_buttons` previews by default. CLO 2025.2 does not expose the newer fastening calls through the tested bridge.
 

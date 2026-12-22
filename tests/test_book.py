@@ -33,6 +33,17 @@ class TestBook(TestCase):
         self.assertEqual(rows["rows"][1]["a"]["mm"], 56)
         self.assertEqual(len(rows["rows"][0]["a"]["spans"]), 3)
 
+    def test_openings_and_components(self):
+        from clo_mcp.assembly import assembly, uncovered
+        result = assembly(sample())
+        self.assertEqual(result["components"], [[0, 1]])
+        self.assertEqual(result["isolated"], [])
+        self.assertGreater(len(result["unsewn"]), 1)
+        gaps, double = uncovered(100, [(0, 20), (10, 40), (60, 90)])
+        self.assertEqual(gaps, [(40, 60), (90, 100)])
+        self.assertEqual(double, [(10, 20)])
+        self.assertEqual(uncovered(100, [(0, 35), (35.001, 100)])[0], [])
+
     def test_svg(self):
         diagram = sample().drawing([])
         self.assertIn("&lt;cuff&gt;", diagram)

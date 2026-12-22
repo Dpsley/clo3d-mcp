@@ -471,6 +471,12 @@ class Garment:
         if op == "add_pattern_annotation":
             p.AddPatternAnnotation(i, q["x"], q["y"], str(q["text"])[:256])
             return self.dispatch("get_pattern_annotations", q)
+        if op == "offset_internal_line":
+            edges = self.capture()["line_lengths"][i]["outline"]
+            edge = _index(q["line_index"], len(edges))
+            p.OffsetAsInternalLine(i, edge, int(_number(q["count"], 1, 32)),
+                                   _number(q["distance"], .1, 2000), bool(q["reverse"]), bool(q["extend"]))
+            return {"requested": q["count"]}
         if op == "add_internal_shape":
             idx = p.CreateInternalShapeWithPoints(i, _points(q["points"], 3 if q["closed"] else 2), bool(q["closed"]))
             return {"internal_shape": idx}
