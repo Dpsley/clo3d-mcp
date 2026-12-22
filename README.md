@@ -59,6 +59,12 @@ For a tee, try a 980 mm chest, 100 mm total ease, 450 mm shoulder span and 225 m
 
 `button_pairs` reports actual fastening only when the connected API supports it. A sewn tack is never counted as a button. `fasten_buttons` previews by default. CLO 2025.2 does not expose the newer fastening calls through the tested bridge.
 
+## Game meshes
+
+`inspect_obj` separates garment triangles from groups named `Topstitch_*`. It also reports missing UVs and normals, degenerate triangles, bounds and optional edge incidence. UVs outside the unit square can be intentional.
+
+Use `export_for_game` to keep the full export and make a second, compact OBJ. The default removes geometric topstitch groups and converts Y-up millimeters to Z-up meters. For centimeters use `target="centimeters_z_up"`. Use `prepare_obj` on an existing file to specify its units and vertical offset. Both tools copy supported maps found alongside the OBJ and report unresolved references. They do not bake stitches or create skin weights.
+
 ## Files and compatibility
 
 Outputs go to new folders under `~/Documents/CLO-MCP`. Set `CLO_MCP_WORKSPACE` in both CLO and the server to choose another folder. A checkpoint uses Save As, so check the active path before saving again. A timeout does not retry the command. Look for an open dialog before continuing.
