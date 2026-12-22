@@ -12,7 +12,9 @@ license = "MIT"
 authors = [{name = "Dpsley"}]
 dependencies = [
     "mcp>=1.26,<2",
+    "pillow>=11.2,<13",
     "pydantic>=2.11,<3",
+    "reportlab>=4.3,<5",
 ]
 
 [project.urls]

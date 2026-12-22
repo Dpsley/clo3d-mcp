@@ -38,6 +38,8 @@ Pass the same plan to `apply_plan` with `apply=true`. The server saves a checkpo
 
 Use `trace_plan` to recover an existing cut. It lists partial or turned seams that need manual work. `resize_plan` scales the outlines and their guides, then reports where the new sizes no longer match. Curved seams use CLO's arc lengths before stitching.
 
+Use `print_plan` for one-to-one PDF output. Choose `a4`, `a3`, `letter` or `plotter`. The default tiled layout uses 12 mm of overlap. Choose **Actual size** in the [print dialog](https://helpx.adobe.com/uk/acrobat/desktop/print-documents/set-up-and-print-pdfs/page-size.html), measure the 100 mm rule and align the crosses. The printer accepts straight lines and cubic Béziers. It does not add seam allowances.
+
 ## Draft from measurements
 
 Start with `draft_tshirt`, `draft_trousers`, `draft_skirt` or `draft_pocket`. All dimensions are in millimeters. The templates produce a plan that you can edit before cutting. They are fitting blocks without seam allowances. Arrange them on the intended avatar before simulation.

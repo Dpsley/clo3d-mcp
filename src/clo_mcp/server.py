@@ -10,7 +10,7 @@ import sys
 
 from mcp.server.fastmcp import FastMCP
 
-from . import blocks, delivery, diagram, edit, files, inspection, marker, measure, mesh, plan, textile, weave
+from . import blocks, delivery, diagram, edit, files, inspection, marker, measure, mesh, plan, printout, textile, weave
 from .geometry import outline, seam_fit
 from .session import Session, workspace
 from .transport import BridgeError, Link
@@ -31,7 +31,7 @@ def geometry_tools(mcp, scene):
 
 GROUPS = {
     "inspect": (inspection.register,),
-    "draft": (geometry_tools, blocks.register, plan.register, marker.register, diagram.register),
+    "draft": (geometry_tools, blocks.register, plan.register, marker.register, diagram.register, printout.register),
     "edit": (edit.register,),
     "files": (files.register,),
     "fit": (measure.register,),
