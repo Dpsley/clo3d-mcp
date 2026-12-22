@@ -206,7 +206,7 @@ def register(server, scene):
     def draft_tshirt(chest_mm: float = 980, length_mm: float = 680, shoulders_mm: float = 450,
                      neck_width_mm: float = 184, sleeve_length_mm: float = 225,
                      sleeve_opening_mm: float = 340, chest_ease_mm: float = 100,
-                     armhole_depth_mm: float = 240, rib_ratio: float = .94) -> dict:
+                     armhole_depth_mm: float = 240, rib_ratio: float = .94) -> dict[str, object]:
         """Draft a knit tee with a measured sleeve cap, separate neck binding, four hem guides and all seams."""
         return tee(chest_mm, length_mm, shoulders_mm, neck_width_mm, sleeve_length_mm, sleeve_opening_mm,
                    chest_ease_mm, armhole_depth_mm, rib_ratio)
@@ -214,19 +214,19 @@ def register(server, scene):
     @server.tool(annotations=READ)
     def draft_trousers(hip_mm: float = 1000, waist_mm: float = 840, rise_mm: float = 290,
                        inseam_mm: float = 780, hem_mm: float = 400, hip_ease_mm: float = 70,
-                       waist_ease_mm: float = 20, band_height_mm: float = 40) -> dict:
+                       waist_ease_mm: float = 20, band_height_mm: float = 40) -> dict[str, object]:
         """Draft trousers or shorts with paired legs, a longer back fork and an open fly. Hem is circumference."""
         return trousers(hip_mm, waist_mm, rise_mm, inseam_mm, hem_mm, hip_ease_mm, waist_ease_mm, band_height_mm)
 
     @server.tool(annotations=READ)
     def draft_skirt(waist_mm: float = 740, hip_mm: float = 980, length_mm: float = 620,
                     hip_depth_mm: float = 195, hem_sweep_mm: float = 1420, hip_ease_mm: float = 55,
-                    band_height_mm: float = 36) -> dict:
+                    band_height_mm: float = 36) -> dict[str, object]:
         """Draft an A-line skirt with a separate waist and side zipper opening. Sweep is the total hem length."""
         return skirt(waist_mm, hip_mm, length_mm, hip_depth_mm, hem_sweep_mm, hip_ease_mm, band_height_mm)
 
     @server.tool(annotations=READ)
     def draft_pocket(width_mm: float = 138, height_mm: float = 178, corner_mm: float = 18,
-                     turnback_mm: float = 24) -> dict:
+                     turnback_mm: float = 24) -> dict[str, object]:
         """Draft a patch pocket with clipped corners and a marked turnback."""
         return pocket(width_mm, height_mm, corner_mm, turnback_mm)

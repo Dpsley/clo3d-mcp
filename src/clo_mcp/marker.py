@@ -132,13 +132,13 @@ def _book_rows(book, selected):
 
 def register(server, scene):
     @server.tool(annotations=READ)
-    def nest_plan(plan: Plan, roll: Roll | None = None) -> dict:
+    def nest_plan(plan: Plan, roll: Roll | None = None) -> dict[str, object]:
         """Fit a draft to rolls without rotating panels. Set margins, cutting gap and horizontal or vertical repeats."""
         return nested(plan, roll or Roll())
 
     @server.tool(annotations=READ)
     def cut_list(pieces: list[int] | None = None, roll: Roll | None = None,
-                 price_per_meter: float | None = None) -> dict:
+                 price_per_meter: float | None = None) -> dict[str, object]:
         """Estimate live cloth usage by fabric. Includes linear meters, cut areas, placements and optional cost."""
         if price_per_meter is not None:
             number(price_per_meter, 0, 1_000_000)
@@ -161,7 +161,7 @@ def register(server, scene):
 
     @server.tool(annotations=EDIT)
     def arrange_2d(pieces: list[int], roll: Roll | None = None, origin_x_mm: float = 0,
-                   origin_y_mm: float = 0, apply: bool = False, checkpoint: bool = True) -> dict:
+                   origin_y_mm: float = 0, apply: bool = False, checkpoint: bool = True) -> dict[str, object]:
         """Arrange selected pieces on one strip in 2D only. Preview translations first. Unselected panels stay put."""
         book = scene.book()
         result = pack(_book_rows(book, pieces), roll or Roll())

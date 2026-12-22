@@ -175,13 +175,13 @@ class Mesh:
 def register(server, scene):
     @server.tool(annotations=READ)
     def inspect_obj(file: str, units_to_mm: float = 1, triangle_budget: int = 0, topology: bool = False,
-                    group_limit: int = 30) -> dict:
+                    group_limit: int = 30) -> dict[str, object]:
         """Audit a workspace OBJ for count, size, UVs, normals, stitch cost and optional edge incidence."""
         mesh = Mesh(source(scene.root, file), units_to_mm, topology=topology)
         return mesh.report(triangle_budget, group_limit)
 
     @server.tool(annotations=READ)
-    def compare_obj(before: str, after: str, before_to_mm: float = 1, after_to_mm: float = 1) -> dict:
+    def compare_obj(before: str, after: str, before_to_mm: float = 1, after_to_mm: float = 1) -> dict[str, object]:
         """Compare two mesh exports by triangle count, stitch cost, materials, dimensions and surface area."""
         a = Mesh(source(scene.root, before), before_to_mm).report()
         b = Mesh(source(scene.root, after), after_to_mm).report()

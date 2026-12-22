@@ -24,3 +24,6 @@ clo-mcp = "clo_mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/clo_mcp"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"bridge/clo_bridge.py" = "clo_mcp/clo_bridge.py"

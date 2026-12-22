@@ -184,7 +184,7 @@ def register(server, scene):
     @server.tool(annotations=WRITE)
     def prepare_obj(file: str, label: str, target: Target = "original", units_to_mm: float = 1,
                     up: Axis = "Y", vertical_offset_mm: float = 0, remove_topstitch: bool = True,
-                    exclude_groups: list[str] | None = None, copy_materials: bool = True) -> dict:
+                    exclude_groups: list[str] | None = None, copy_materials: bool = True) -> dict[str, object]:
         """Write a compact OBJ with selected groups, UVs and normals. Optionally rotate and scale for a DCC."""
         path = source(scene.root, file)
         dest = scene.output("delivery", label, ".obj")
@@ -194,7 +194,7 @@ def register(server, scene):
 
     @server.tool(annotations=WRITE)
     def export_for_game(label: str, target: Target = "meters_z_up", remove_topstitch: bool = True,
-                        triangle_budget: int = 60000) -> dict:
+                        triangle_budget: int = 60000) -> dict[str, object]:
         """Export thin cloth, keep the full OBJ and produce a verified, compact copy with a triangle report."""
         number(triangle_budget, 1, 100_000_000)
         full = scene.export(label, "obj")

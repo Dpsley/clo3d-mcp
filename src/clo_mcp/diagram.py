@@ -110,7 +110,7 @@ def register(server, scene):
         return
 
     @server.tool(annotations=WRITE)
-    def draw_plan(plan: Plan, label: str = "Draft", edge_numbers: bool = True) -> dict:
+    def draw_plan(plan: Plan, label: str = "Draft", edge_numbers: bool = True) -> dict[str, object]:
         """Write a numbered SVG map offline. Cubic curves use their handles. Polylines show the control polygon."""
         svg = plan_map(plan, label, edge_numbers)
         path = scene.output("diagrams", label, ".svg")

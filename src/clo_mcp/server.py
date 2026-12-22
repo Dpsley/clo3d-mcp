@@ -1,54 +1,113 @@
-"""stdio entry point for the CLO pattern tools."""
+"""Local stdio entry point. Listing and installing the tools do not require CLO."""
 
 import argparse
+import asyncio
+from importlib.metadata import version
+import json
 import os
+from pathlib import Path
+import sys
 
 from mcp.server.fastmcp import FastMCP
 
+from . import blocks, delivery, diagram, edit, files, inspection, marker, measure, mesh, plan
 from .geometry import outline, seam_fit
-from . import inspection, files, edit, plan, blocks, marker, diagram, mesh, delivery, measure
-from .session import Session
-from .transport import Link
-
-mcp = FastMCP("CLO 3D", instructions="All pattern coordinates are in millimeters. Indices start at zero.")
+from .session import Session, workspace
+from .transport import BridgeError, Link
 
 
-@mcp.tool(annotations=inspection.READ)
-def check_outline(points: list[list[float]]) -> dict:
-    """Check a straight-sided pattern before cutting. Supply [x,y] pairs without repeating the first point."""
-    return outline(points)
+def geometry_tools(mcp, scene):
+    @mcp.tool(annotations=inspection.READ)
+    def check_outline(points: list[list[float]]) -> dict[str, object]:
+        """Check a straight-sided pattern before cutting. Supply [x,y] pairs without repeating the first point."""
+        return outline(points)
+
+    @mcp.tool(annotations=inspection.READ)
+    def compare_seams(reference_mm: float, other_mm: float, ease_mm: float = 0,
+                      tolerance_mm: float = 1) -> dict[str, object]:
+        """Compare two seam lengths. Positive ease means the second edge should be longer."""
+        return seam_fit(reference_mm, other_mm, ease_mm, tolerance_mm)
 
 
-@mcp.tool(annotations=inspection.READ)
-def compare_seams(reference_mm: float, other_mm: float, ease_mm: float = 0,
-                  tolerance_mm: float = 1) -> dict:
-    """Compare two seam lengths. Positive ease means the second edge should be longer."""
-    return seam_fit(reference_mm, other_mm, ease_mm, tolerance_mm)
+GROUPS = {
+    "inspect": (inspection.register,),
+    "draft": (geometry_tools, blocks.register, plan.register, marker.register, diagram.register),
+    "edit": (edit.register,),
+    "files": (files.register,),
+    "fit": (measure.register,),
+    "mesh": (mesh.register, delivery.register),
+}
+
+
+def build_server(scene, groups=None):
+    mcp = FastMCP("CLO 3D", instructions=(
+        "Use millimeters and zero-based indices. Inspect the active document before editing. "
+        "Preview drafts and protect unsaved changes. Never replay a timed-out edit automatically."
+    ))
+    for name in dict.fromkeys(groups or GROUPS):
+        for register in GROUPS[name]:
+            register(mcp, scene)
+    return mcp
+
+
+def bridge_source():
+    here = Path(__file__).resolve().parent
+    bundled = here / "clo_bridge.py"
+    if bundled.is_file():
+        return bundled
+    return here.parents[1] / "bridge" / "clo_bridge.py"
+
+
+def install_bridge(directory):
+    package_version = version("dpsley-clo3d-mcp")
+    folder = Path(directory).expanduser().resolve()
+    body = bridge_source().read_bytes()
+    path = folder / f"clo_bridge-{package_version}.py"
+    folder.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        if path.read_bytes() != body:
+            raise FileExistsError("A different bridge already exists. Select another directory.")
+    else:
+        with path.open("xb") as out:
+            out.write(body)
+    return path
 
 
 def main():
     parser = argparse.ArgumentParser(description="CLO 3D pattern and fitting server")
+    parser.add_argument("--version", action="version", version=version("dpsley-clo3d-mcp"))
     parser.add_argument("--backend", choices=("script", "native"),
                         default=os.environ.get("CLO_MCP_BACKEND", "script"))
-    parser.add_argument("--read-only", action="store_true", help="Only expose inspection and geometry tools")
-    parser.add_argument("--check", action="store_true", help="Check the active CLO link and exit")
+    parser.add_argument("--workspace", type=Path, help="Override the local input and output directory")
+    parser.add_argument("--group", choices=list(GROUPS), action="append",
+                        help="Expose only these groups. Repeat to combine them. Defaults to all.")
+    parser.add_argument("--read-only", action="store_true", help="Exclude editing and file output tools")
+    cmd = parser.add_mutually_exclusive_group()
+    cmd.add_argument("--check", action="store_true", help="Check the active CLO link and exit")
+    cmd.add_argument("--list-tools", action="store_true", help="List tools as JSON without connecting to CLO")
+    cmd.add_argument("--install-bridge", nargs="?", const="", metavar="DIR",
+                     help="Copy the bundled CLO script into DIR or the workspace bridge folder")
     args = parser.parse_args()
-    scene = Session(Link(args.backend), read_only=args.read_only)
-    if args.check:
-        import json
-        print(json.dumps(scene.status(), indent=2))
-        return
-    inspection.register(mcp, scene)
-    files.register(mcp, scene)
-    edit.register(mcp, scene)
-    plan.register(mcp, scene)
-    blocks.register(mcp, scene)
-    marker.register(mcp, scene)
-    diagram.register(mcp, scene)
-    mesh.register(mcp, scene)
-    delivery.register(mcp, scene)
-    measure.register(mcp, scene)
-    mcp.run(transport="stdio")
+    root = (args.workspace or workspace()).expanduser().resolve()
+    try:
+        if args.install_bridge is not None:
+            dest = install_bridge(args.install_bridge or root / "bridge")
+            print(f"Open this file in CLO using Edit > Python Script and run it once per session.\n{dest}")
+            return
+        scene = Session(Link(args.backend), root=root, read_only=args.read_only)
+        if args.check:
+            print(json.dumps(scene.status(), indent=2))
+            return
+        mcp = build_server(scene, args.group)
+        if args.list_tools:
+            print(json.dumps([{"name": t.name, "description": t.description,
+                               "read_only": t.annotations.readOnlyHint}
+                              for t in asyncio.run(mcp.list_tools())], indent=2))
+            return
+        mcp.run(transport="stdio")
+    except (OSError, ValueError, BridgeError) as error:
+        print(f"clo-mcp: {error}", file=sys.stderr)
+        raise SystemExit(1) from None
 
 
 if __name__ == "__main__":

@@ -84,13 +84,13 @@ def register(server, scene):
     tool = server.tool
 
     @tool(annotations=READ)
-    def annotations(piece: int) -> dict:
+    def annotations(piece: int) -> dict[str, object]:
         """Read the cutting notes attached to one panel."""
         scene.index("pattern", piece)
         return scene.query("get_pattern_annotations", pattern_index=piece)
 
     @tool(annotations=READ)
-    def button_pairs(max_distance_mm: float = 25, alignment_mm: float = 2) -> dict:
+    def button_pairs(max_distance_mm: float = 25, alignment_mm: float = 2) -> dict[str, object]:
         """Ask CLO for actual button fasteners if the connected API supports them."""
         if "button_pairs" not in scene.status()["capabilities"]:
             rows = scene.book().pieces
@@ -105,19 +105,19 @@ def register(server, scene):
 
     @tool(annotations=EDIT)
     def create_pattern(name: str, points: list[list[float]], fabric: int | None = None,
-                       particle_mm: float = 15) -> dict:
+                       particle_mm: float = 15) -> dict[str, object]:
         """Create a named panel in mm. Corners are [x,y], curve controls are [x,y,2] or [x,y,3]. CLO closes it."""
         idx = create(scene, name, points, fabric, particle_mm)
         return scene.book().piece(idx)
 
     @tool(annotations=EDIT)
-    def rename_pattern(piece: int, name: str) -> dict:
+    def rename_pattern(piece: int, name: str) -> dict[str, object]:
         """Rename one pattern piece."""
         scene.index("pattern", piece)
         return scene.change("set_pattern_name", pattern_index=piece, name=text(name))
 
     @tool(annotations=EDIT)
-    def move_pattern(piece: int, dx_mm: float, dy_mm: float) -> dict:
+    def move_pattern(piece: int, dx_mm: float, dy_mm: float) -> dict[str, object]:
         """Move a pattern relative to its current position in the 2D layout, without redraping."""
         scene.index("pattern", piece)
         return scene.change("move_pattern_2d", pattern_index=piece, dx=number(dx_mm, -10000, 10000),
@@ -125,7 +125,7 @@ def register(server, scene):
 
     @tool(annotations=EDIT)
     def duplicate_pattern(piece: int, name: str, dx_mm: float, dy_mm: float,
-                          mirror: bool = False) -> dict:
+                          mirror: bool = False) -> dict[str, object]:
         """Copy a panel with a 2D offset and optional horizontal flip. Check sewing on the copy."""
         scene.index("pattern", piece)
         clean = text(name)
@@ -148,13 +148,13 @@ def register(server, scene):
         return {"center_mm": at, **scene.book().piece(before)}
 
     @tool(annotations=EDIT)
-    def flip_pattern(piece: int, horizontal: bool) -> dict:
+    def flip_pattern(piece: int, horizontal: bool) -> dict[str, object]:
         """Flip one piece horizontally or vertically in CLO."""
         scene.index("pattern", piece)
         return scene.change("flip_pattern", pattern_index=piece, horizontal=horizontal)
 
     @tool(annotations=EDIT)
-    def add_internal(piece: int, points: list[list[float]], closed: bool = False) -> dict:
+    def add_internal(piece: int, points: list[list[float]], closed: bool = False) -> dict[str, object]:
         """Add a fold, inset, dart guide or closed internal shape. Returns its actual CLO edge indices."""
         panel = scene.book().piece(piece)
         before = len(panel["internal"])
@@ -165,7 +165,7 @@ def register(server, scene):
         return after[-1]
 
     @tool(annotations=EDIT)
-    def add_note(piece: int, label: str, x_mm: float, y_mm: float) -> dict:
+    def add_note(piece: int, label: str, x_mm: float, y_mm: float) -> dict[str, object]:
         """Add a printable note at a pattern coordinate, such as a cut quantity or grain instruction."""
         scene.index("pattern", piece)
         return scene.change("add_pattern_annotation", pattern_index=piece, text=text(label),
@@ -175,27 +175,27 @@ def register(server, scene):
     def sew_edges(piece_a: int, edge_a: int, piece_b: int, edge_b: int,
                   inner_a: int | None = None, inner_b: int | None = None,
                   same_direction: bool = False, ease_mm: float = 0, tolerance_mm: float = 2,
-                  allow_difference: bool = False) -> dict:
+                  allow_difference: bool = False) -> dict[str, object]:
         """Sew two outline or internal edges after a length check. Reverse the second edge by default."""
         return sew(scene, (piece_a, edge_a, inner_a), (piece_b, edge_b, inner_b),
                    same_direction, ease_mm, tolerance_mm, allow_difference)
 
     @tool(annotations=EDIT)
-    def topstitch(piece: int, edge: int, style: int = 0) -> dict:
+    def topstitch(piece: int, edge: int, style: int = 0) -> dict[str, object]:
         """Add an existing CLO topstitch style to an outline edge."""
         scene.book().edge(piece, edge)
         number(style, 0, len(scene.query("list_topstitch_styles")["styles"]) - 1)
         return scene.change("add_topstitch", pattern_index=piece, line_index=edge, style_index=style)
 
     @tool(annotations=EDIT)
-    def seam_tape(piece: int, edge: int, enabled: bool = True) -> dict:
+    def seam_tape(piece: int, edge: int, enabled: bool = True) -> dict[str, object]:
         """Stabilize or release an edge with seam tape."""
         scene.book().edge(piece, edge)
         return scene.change("set_seam_taping", pattern_index=piece, line_index=edge, enabled=enabled)
 
     @tool(annotations=EDIT)
     def elastic(piece: int, edge: int, ratio_pct: int, strength: float = 10,
-                enabled: bool = True) -> dict:
+                enabled: bool = True) -> dict[str, object]:
         """Set elastic at one validated edge. A ratio of 90 contracts its target length by ten percent."""
         scene.book().edge(piece, edge)
         return scene.change("set_elastic", pattern_index=piece, line_index=edge, enabled=enabled,
@@ -205,7 +205,7 @@ def register(server, scene):
     def pattern_settings(pieces: list[int], particle_mm: float | None = None,
                          layer: int | None = None, frozen: bool | None = None,
                          strengthened: bool | None = None, solidified: bool | None = None,
-                         hidden: bool | None = None, grain_deg: float | None = None) -> dict:
+                         hidden: bool | None = None, grain_deg: float | None = None) -> dict[str, object]:
         """Set only the specified properties across selected panels. Validate all indices before writing."""
         if not 1 <= len(pieces) <= 256 or len(set(pieces)) != len(pieces):
             raise ValueError("Choose 1 to 256 distinct pieces")
@@ -228,7 +228,7 @@ def register(server, scene):
         return {"pieces": results}
 
     @tool(annotations=EDIT)
-    def shrinkage(piece: int, weft_pct: float = 100, warp_pct: float = 100) -> dict:
+    def shrinkage(piece: int, weft_pct: float = 100, warp_pct: float = 100) -> dict[str, object]:
         """Set the fabric's finished width and height in percent, without resizing the avatar."""
         scene.index("pattern", piece)
         return scene.change("set_shrinkage", pattern_index=piece,
@@ -237,7 +237,7 @@ def register(server, scene):
     @tool(annotations=EDIT)
     def place_pattern(piece: int, arrangement: int, x: int = 50, y: int = 50,
                       offset: int = 50, shape: Literal["Flat", "Curved"] = "Curved",
-                      orientation: int | None = None) -> dict:
+                      orientation: int | None = None) -> dict[str, object]:
         """Place on an avatar arrangement point. Relative placement and offset range from 0 to 100."""
         scene.index("pattern", piece)
         available = scene.query("get_arrangement_list")["arrangements"]
@@ -251,14 +251,14 @@ def register(server, scene):
                             offset=number(offset, 0, 100), shape_style=shape, orientation=orientation)
 
     @tool(annotations=EDIT)
-    def import_fabric(file: str) -> dict:
+    def import_fabric(file: str) -> dict[str, object]:
         """Add a workspace ZFAB or JFAB to the open project's fabric list."""
         path = local_file(scene.root, file, (".zfab", ".jfab"))
         ensure_file(path)
         return scene.change("add_fabric", file_path=path.as_posix())
 
     @tool(annotations=EDIT)
-    def assign_fabric(pieces: list[int], fabric: int) -> dict:
+    def assign_fabric(pieces: list[int], fabric: int) -> dict[str, object]:
         """Assign a fabric to selected panels. Read every assignment back from CLO."""
         scene.index("fabric", fabric)
         count = scene.query("get_project_info")["pattern_count"]
@@ -273,7 +273,7 @@ def register(server, scene):
         return {"pieces": pieces, "fabric": fabric}
 
     @tool(annotations=EDIT)
-    def fabric_color(fabric: int, rgb: str, side: Literal["front", "back", "edge"] = "front") -> dict:
+    def fabric_color(fabric: int, rgb: str, side: Literal["front", "back", "edge"] = "front") -> dict[str, object]:
         """Change a fabric's PBR base color with a six-digit sRGB hex value, e.g. #58616A."""
         scene.index("fabric", fabric)
         raw = rgb.removeprefix("#")
@@ -284,14 +284,14 @@ def register(server, scene):
                             material_face=["front", "back", "edge"].index(side))
 
     @tool(annotations=EDIT)
-    def select_colorway(index: int) -> dict:
+    def select_colorway(index: int) -> dict[str, object]:
         """Switch the active colorway by index."""
         scene.index("colorway", index)
         return scene.change("set_current_colorway", colorway_index=index)
 
     @tool(annotations=EDIT)
     def import_avatar(file: str, scale: float = 1.0, keep_position: bool = True,
-                      replace_current: bool = False) -> dict:
+                      replace_current: bool = False) -> dict[str, object]:
         """Replace the active avatar with a workspace OBJ (mm), AVT or AVAC. CLO may display an import dialog."""
         if not replace_current:
             raise ValueError("Confirm avatar replacement with replace_current")
@@ -305,23 +305,23 @@ def register(server, scene):
         return scene.query("get_avatars")
 
     @tool(annotations=EDIT)
-    def show_avatar(visible: bool) -> dict:
+    def show_avatar(visible: bool) -> dict[str, object]:
         """Show or hide the avatar in the 3D view."""
         return scene.change("show_hide_avatar", show=visible)
 
     @tool(annotations=EDIT)
-    def fit_map(mode: Literal["off", "stress", "strain"]) -> dict:
+    def fit_map(mode: Literal["off", "stress", "strain"]) -> dict[str, object]:
         """Display CLO's stress or strain overlay, or return to regular shading."""
         return scene.change("set_fit_map", mode=mode)
 
     @tool(annotations=EDIT)
-    def simulation_preset(preset: Literal["normal", "animation", "fitting", "fast"]) -> dict:
+    def simulation_preset(preset: Literal["normal", "animation", "fitting", "fast"]) -> dict[str, object]:
         """Switch simulation quality. Fast requests GPU simulation."""
         i = ["normal", "animation", "fitting", "fast"].index(preset)
         return scene.change("set_simulation_quality", quality=i, simulation_mode=int(i == 3))
 
     @tool(annotations=EDIT)
-    def simulate(steps: int = 50) -> dict:
+    def simulate(steps: int = 50) -> dict[str, object]:
         """Drape the scene by a bounded number of steps. Returns observed bounds before and after the solve."""
         number(steps, 1, 2000)
         before = scene.query("get_cloth_bounds")
@@ -334,7 +334,7 @@ def register(server, scene):
                 "note": "Check the drape in 3D." if observed else "No cloth positions reported. Inspect the 3D view."}
 
     @tool(annotations=EDIT)
-    def release_pins(remove_all: bool = False) -> dict:
+    def release_pins(remove_all: bool = False) -> dict[str, object]:
         """Remove all temporary pins. This affects the entire open garment."""
         if not remove_all:
             raise ValueError("Set remove_all to remove every pin in the project")
@@ -344,7 +344,7 @@ def register(server, scene):
     def sew_partial(piece_a: int, edge_a: int, start_a: float, end_a: float,
                     piece_b: int, edge_b: int, start_b: float, end_b: float,
                     same_direction: bool = False, ease_mm: float = 0, tolerance_mm: float = 2,
-                    apply: bool = False) -> dict:
+                    apply: bool = False) -> dict[str, object]:
         """Check or sew two outline intervals. Each interval uses increasing fractions from 0 to 1."""
         if (piece_a, edge_a) == (piece_b, edge_b):
             raise ValueError("Choose distinct edges")
@@ -365,7 +365,7 @@ def register(server, scene):
         return result
 
     @tool(annotations=EDIT)
-    def unfasten_buttons(release_all: bool = False) -> dict:
+    def unfasten_buttons(release_all: bool = False) -> dict[str, object]:
         """Release every fastener while keeping heads and holes. Saves a checkpoint first."""
         if not release_all:
             raise ValueError("Use release_all to release all buttons in the garment")
@@ -376,7 +376,7 @@ def register(server, scene):
 
     @tool(annotations=EDIT)
     def convert_button_trims(trim_style: int, make_heads: bool = True,
-                             replace_trims: bool = False) -> dict:
+                             replace_trims: bool = False) -> dict[str, object]:
         """Replace one style of glued trims with CLO button heads or holes. Source trims are removed."""
         if not replace_trims or trim_style < 0:
             raise ValueError("Choose one non-negative trim style and confirm replace_trims")
@@ -387,7 +387,7 @@ def register(server, scene):
 
     @tool(annotations=EDIT)
     def fasten_buttons(max_distance_mm: float = 25, create_holes: bool = False,
-                       apply: bool = False) -> dict:
+                       apply: bool = False) -> dict[str, object]:
         """Preview or apply CLO's native garment-wide fastening. Requires a compatible CLO API and bridge."""
         before = button_pairs(max_distance_mm)
         caps = scene.status()["capabilities"]

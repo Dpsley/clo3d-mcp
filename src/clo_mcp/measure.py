@@ -124,14 +124,14 @@ def register(server, scene):
     @server.tool(annotations=READ)
     def measure_avatar(file: str, heights_mm: dict[str, float], up: Axis = "Y", units_to_mm: float = 1,
                        floor_mm: float | None = None, limit: int = 5, join_mm: float = .01,
-                       min_contour_mm: float = 30) -> dict:
+                       min_contour_mm: float = 30) -> dict[str, object]:
         """Slice an OBJ at named heights above the mesh floor, e.g. {"waist": 1020}. Report each contour in mm."""
         return measure(source(scene.root, file), heights_mm, units_to_mm, up, floor_mm,
                        limit, join_mm, min_contour_mm)
 
     @server.tool(annotations=READ)
     def measure_profile(file: str, start_mm: float, end_mm: float, samples: int = 20, up: Axis = "Y",
-                        units_to_mm: float = 1, floor_mm: float | None = None) -> dict:
+                        units_to_mm: float = 1, floor_mm: float | None = None) -> dict[str, object]:
         """Sweep a range of heights and find narrow and wide closed contours. Inspect landmark heights manually."""
         number(samples, 2, 64)
         if start_mm >= end_mm:
@@ -150,7 +150,7 @@ def register(server, scene):
 
     @server.tool(annotations=READ)
     def compare_fit(avatar: str, garment: str, heights_mm: dict[str, float], up: Axis = "Y",
-                    units_to_mm: float = 1, garment_offset_mm: float = 0, join_mm: float = .05) -> dict:
+                    units_to_mm: float = 1, garment_offset_mm: float = 0, join_mm: float = .05) -> dict[str, object]:
         """Compare largest closed body and cloth contours at common heights. Positive offset raises the garment."""
         body = measure(source(scene.root, avatar), heights_mm, units_to_mm, up, join=join_mm)
         floor = body["floor_mm"] - number(garment_offset_mm, -100000, 100000)

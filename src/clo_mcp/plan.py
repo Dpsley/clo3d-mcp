@@ -327,24 +327,24 @@ def extract(book, pieces):
 
 def register(server, scene):
     @server.tool(annotations=READ)
-    def preview_plan(plan: Plan) -> dict:
+    def preview_plan(plan: Plan) -> dict[str, object]:
         """Check a draft offline. Curved seams need a second check in CLO before sewing."""
         return preview(plan)
 
     @server.tool(annotations=READ)
     def resize_plan(plan: Plan, width_factor: float = 1, height_factor: float = 1,
-                    mirror: bool = False, keys: list[str] | None = None) -> dict:
+                    mirror: bool = False, keys: list[str] | None = None) -> dict[str, object]:
         """Scale selected panels about their centers including all guides. Preserve indices and recheck ease."""
         copy = transform(plan, width_factor, height_factor, mirror, keys)
         return {"plan": copy.portable(), "preview": preview(copy)}
 
     @server.tool(annotations=READ)
-    def trace_plan(pieces: list[int] | None = None) -> dict:
+    def trace_plan(pieces: list[int] | None = None) -> dict[str, object]:
         """Recover an editable draft from live geometry. Lists skipped partial, turned and external seams."""
         return extract(scene.book(), pieces)
 
     @server.tool(annotations=READ)
-    def verify_plan(plan: Plan, pieces: dict[str, int]) -> dict:
+    def verify_plan(plan: Plan, pieces: dict[str, int]) -> dict[str, object]:
         """Match planned seams to actual groups. Detect missing, duplicated, reversed or out-of-tolerance pairs."""
         preview(plan)
         if len(set(pieces.values())) != len(pieces) or set(pieces) != {p.key for p in plan.panels}:
@@ -355,7 +355,7 @@ def register(server, scene):
         return verify_joins(book, plan.seams, pieces)
 
     @server.tool(annotations=READ)
-    def load_plan(file: str) -> dict:
+    def load_plan(file: str) -> dict[str, object]:
         """Read a draft under the workspace and check its panel keys, line indices, shapes and seam lengths."""
         path = local_file(scene.root, file, (".json",))
         if path.stat().st_size > 2_000_000:
@@ -367,7 +367,7 @@ def register(server, scene):
         return
 
     @server.tool(annotations=WRITE)
-    def save_plan(plan: Plan, label: str = "cut") -> dict:
+    def save_plan(plan: Plan, label: str = "cut") -> dict[str, object]:
         """Save a reusable draft as JSON in a new workspace folder. Includes the checks in the response."""
         report = preview(plan)
         path = scene.output("plans", label, ".json")
@@ -375,7 +375,7 @@ def register(server, scene):
         return {"preview": report, **scene.manifest(path.parent)}
 
     @server.tool(name="apply_plan", annotations=EDIT)
-    def cut(plan: Plan, apply: bool = False, checkpoint: bool = True) -> dict:
+    def cut(plan: Plan, apply: bool = False, checkpoint: bool = True) -> dict[str, object]:
         """Append panels with guides, verify CLO lengths, then sew. Defaults to preview. Save As precedes cutting."""
         if not apply:
             return dict(applied=False, preview=preview(plan))
@@ -383,7 +383,7 @@ def register(server, scene):
 
     @server.tool(annotations=EDIT)
     def sew_batch(pieces: dict[str, int], seams: list[Join], apply: bool = False,
-                  checkpoint: bool = True) -> dict:
+                  checkpoint: bool = True) -> dict[str, object]:
         """Map keys to live piece indices. Check the entire seam sequence before making the first stitch."""
         if not 1 <= len(seams) <= 768 or len(set(pieces.values())) != len(pieces):
             raise ValueError("Supply 1 to 768 seam pairs and distinct piece indices")

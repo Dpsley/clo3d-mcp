@@ -12,17 +12,17 @@ def register(server, scene):
     tool = server.tool
 
     @tool(annotations=READ)
-    def session_info() -> dict:
+    def session_info() -> dict[str, object]:
         """Check connection, CLO version, active project, workspace and bridge capabilities."""
         return scene.status()
 
     @tool(annotations=READ)
-    def list_patterns() -> dict:
+    def list_patterns() -> dict[str, object]:
         """List piece names and zero-based indices for the active project."""
         return scene.query("get_pattern_list")
 
     @tool(annotations=READ)
-    def inspect_pattern(piece: int, include_points: bool = True) -> dict:
+    def inspect_pattern(piece: int, include_points: bool = True) -> dict[str, object]:
         """Inspect the exterior and internal edges with CLO lengths, grain, notches and hardware counts."""
         row = scene.book().piece(piece)
         if not include_points:
@@ -33,20 +33,20 @@ def register(server, scene):
         return row
 
     @tool(annotations=READ)
-    def pattern_state(piece: int) -> dict:
+    def pattern_state(piece: int) -> dict[str, object]:
         """Read layer, grain, shrinkage, 2D position and arrangement for one piece."""
         scene.index("pattern", piece)
         return scene.query("get_pattern_state", pattern_index=piece)
 
     @tool(annotations=READ)
-    def pattern_bounds(piece: int) -> dict:
+    def pattern_bounds(piece: int) -> dict[str, object]:
         """Read a piece's 2D bounding box from CLO."""
         scene.index("pattern", piece)
         return scene.query("get_bounding_box", pattern_index=piece)
 
     @tool(annotations=READ)
     def inspect_seams(tolerance_mm: float = 2, piece: int | None = None,
-                      issues_only: bool = True, offset: int = 0, limit: int = 25) -> dict:
+                      issues_only: bool = True, offset: int = 0, limit: int = 25) -> dict[str, object]:
         """Find length differences, including partial and reversed seams. Inspect ease before altering a piece."""
         if not 0 <= offset or not 1 <= limit <= 100:
             raise ValueError("Use a non-negative offset and a limit between 1 and 100")
@@ -58,7 +58,7 @@ def register(server, scene):
     @tool(annotations=READ)
     def match_edges(piece_a: int, edge_a: int, piece_b: int, edge_b: int,
                     inner_a: int | None = None, inner_b: int | None = None,
-                    ease_mm: float = 0, tolerance_mm: float = 1) -> dict:
+                    ease_mm: float = 0, tolerance_mm: float = 1) -> dict[str, object]:
         """Check two live edges before sewing. Specify an inner index only for an internal shape."""
         book = scene.book()
         a, b = book.edge(piece_a, edge_a, inner_a), book.edge(piece_b, edge_b, inner_b)
@@ -66,19 +66,19 @@ def register(server, scene):
                 "approximate": a["approximate"] or b["approximate"]}
 
     @tool(annotations=READ)
-    def inspect_placket(piece: int, tolerance_mm: float = 1.5) -> dict:
+    def inspect_placket(piece: int, tolerance_mm: float = 1.5) -> dict[str, object]:
         """Separate sewn tacks from real buttons and holes. Check spacing and straightness of a vertical row."""
         if not 0 <= tolerance_mm <= 100:
             raise ValueError("Expected 0 to 100 mm")
         return scene.book().placket(piece, tolerance_mm)
 
     @tool(annotations=READ)
-    def list_fabrics() -> dict:
+    def list_fabrics() -> dict[str, object]:
         """List fabrics in the current colorway."""
         return scene.query("get_fabric_list")
 
     @tool(annotations=READ)
-    def inspect_fabric(fabric: int, full: bool = False) -> dict:
+    def inspect_fabric(fabric: int, full: bool = False) -> dict[str, object]:
         """Read a fabric's name and properties. Include the detailed material record only on request."""
         scene.index("fabric", fabric)
         row = scene.query("get_fabric_info", fabric_index=fabric)
@@ -87,7 +87,7 @@ def register(server, scene):
         return row
 
     @tool(annotations=READ)
-    def fabric_usage() -> dict:
+    def fabric_usage() -> dict[str, object]:
         """Map every piece to a fabric index. Includes unused fabrics and unassigned pieces."""
         pieces = scene.query("get_pattern_list")["patterns"]
         fabrics = scene.query("get_fabric_list")["fabrics"]
@@ -100,7 +100,7 @@ def register(server, scene):
                 "unassigned": unknown}
 
     @tool(annotations=READ)
-    def mesh_budget(vertex_limit: int = 30000) -> dict:
+    def mesh_budget(vertex_limit: int = 30000) -> dict[str, object]:
         """Rank simulated pattern meshes by vertex count. CLO face counts may include quads."""
         data = scene.query("get_mesh_counts")
         counts = [{"piece": i, "vertices": int(r.get("Vertex Count", 0)),
@@ -112,27 +112,27 @@ def register(server, scene):
                 "pieces": sorted(counts, key=lambda x: -x["vertices"])}
 
     @tool(annotations=READ)
-    def list_avatars() -> dict:
+    def list_avatars() -> dict[str, object]:
         """List avatar names and indices without exporting their geometry."""
         return scene.query("get_avatars")
 
     @tool(annotations=READ)
-    def list_colorways() -> dict:
+    def list_colorways() -> dict[str, object]:
         """List the garment's colorways and current selection."""
         return scene.query("get_colorways")
 
     @tool(annotations=READ)
-    def list_arrangements() -> dict:
+    def list_arrangements() -> dict[str, object]:
         """List placement surfaces available on the current avatar."""
         return scene.query("get_arrangement_list")
 
     @tool(annotations=READ)
-    def list_topstitches() -> dict:
+    def list_topstitches() -> dict[str, object]:
         """List topstitch styles that are available for assignment."""
         return scene.query("list_topstitch_styles")
 
     @tool(annotations=READ)
-    def cloth_bounds() -> dict:
+    def cloth_bounds() -> dict[str, object]:
         """Read the simulated cloth bounds. A fresh document may need a simulation step first."""
         return scene.query("get_cloth_bounds")
 
@@ -140,7 +140,7 @@ def register(server, scene):
         return
 
     @tool(annotations=WRITE)
-    def pattern_diagram(label: str = "patterns", pieces: list[int] | None = None) -> dict:
+    def pattern_diagram(label: str = "patterns", pieces: list[int] | None = None) -> dict[str, object]:
         """Write an SVG index to the workspace. Cubic curves are drawn from handles. Check CLO before cutting."""
         text = scene.book().drawing(pieces or [])
         path = scene.output("diagrams", label, ".svg")

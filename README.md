@@ -8,7 +8,13 @@ This example uses `draft_tshirt`, `nest_plan` and `draw_plan`. Numbers inside pa
 
 ## Connect
 
-Use Python 3.10+ and [uv](https://docs.astral.sh/uv/). In CLO on Windows, open [clo_bridge.py](bridge/clo_bridge.py) in **Script → Script Editor** and run it once. Keep CLO open. The script runs on the application's event loop.
+Use Python 3.10+ and [uv](https://docs.astral.sh/uv/). Copy the bundled script to the workspace.
+
+```sh
+uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp --install-bridge
+```
+
+In CLO on Windows, open the printed file with [Edit → Python Script](https://developer.clo3d.com/python.html) and run it once per session. Keep CLO open. The [script](bridge/clo_bridge.py) runs on the application's event loop.
 
 ```sh
 uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp --check
@@ -21,6 +27,8 @@ codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp
 ```
 
 If you already run a compatible native CLO bridge, append `--backend native` to both commands. That adapter uses the existing bridge's local mailbox. Don't start a second listener on that mailbox. Append `--read-only` for inspection without editing or file export.
+
+To load fewer tools, append `--group inspect --group draft` or combine any of `inspect`, `draft`, `edit`, `files`, `fit` and `mesh`. Run `clo-mcp --list-tools` to see the selected tools offline.
 
 ## Cut and sew a pouch
 
