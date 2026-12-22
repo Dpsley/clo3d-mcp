@@ -148,6 +148,41 @@ def _live_checks(book, seams, lookup):
     return checks
 
 
+def verify_joins(book, seams, lookup):
+    """Match requested pairs to the observed line spans, allowing for CLO reordering."""
+    indexed = {}
+    for group in book.seams:
+        for pair in group["pairs"]:
+            keys = []
+            for side in (pair["a"], pair["b"]):
+                if len(side.get("spans", [])) != 1:
+                    break
+                addr = (side["piece"], side["spans"][0]["edge"], side["inner"])
+                if abs(book.edge(*addr)["mm"] - side["mm"]) > .05:
+                    break
+                keys.append(addr)
+            if len(keys) == 2:
+                indexed.setdefault(frozenset(keys), []).append((keys, group["seam"], pair))
+    issues, matched, residuals = [], [], []
+    for i, j, a, b in _routes(seams, lookup):
+        hits = indexed.get(frozenset((a, b)), [])
+        if len(hits) != 1:
+            issues.append(dict(seam=i, problem="missing or partial" if not hits else "duplicate"))
+            continue
+        keys, group, pair = hits[0]
+        u, v = (pair["a"], pair["b"]) if keys[0] == a else (pair["b"], pair["a"])
+        fit = seam_fit(u["mm"], v["mm"], j.ease_mm, j.tolerance_mm)
+        residuals.append(abs(fit["residual_mm"]))
+        if (u["forward"] == v["forward"]) != j.same_direction:
+            issues.append(dict(seam=i, group=group, problem="direction"))
+        elif not fit["within_tolerance"]:
+            issues.append(dict(seam=i, group=group, problem="length", **fit))
+        else:
+            matched.append(group)
+    return dict(verified=not issues, matched=len(matched), expected=len(seams), issues=issues,
+                max_residual_mm=max(residuals, default=0))
+
+
 def _stitch(scene, book, seams, lookup, result):
     checks = _live_checks(book, seams, lookup)
     issues = [v for v in checks if not v["within_tolerance"]]
@@ -163,6 +198,9 @@ def _stitch(scene, book, seams, lookup, result):
         current = scene.book()
         if len(current.seams) != len(book.seams) + len(seams):
             raise BridgeError("Unexpected final seam count. Inspect the document.")
+        result["verification"] = verify_joins(current, seams, lookup)
+        if not result["verification"]["verified"]:
+            raise BridgeError("CLO reported a different seam arrangement. Check verification before continuing.")
     result.update(stage="done", applied=True)
 
 
@@ -304,6 +342,17 @@ def register(server, scene):
     def trace_plan(pieces: list[int] | None = None) -> dict:
         """Recover an editable draft from live geometry. Lists skipped partial, turned and external seams."""
         return extract(scene.book(), pieces)
+
+    @server.tool(annotations=READ)
+    def verify_plan(plan: Plan, pieces: dict[str, int]) -> dict:
+        """Match planned seams to actual groups. Detect missing, duplicated, reversed or out-of-tolerance pairs."""
+        preview(plan)
+        if len(set(pieces.values())) != len(pieces) or set(pieces) != {p.key for p in plan.panels}:
+            raise ValueError("Map each panel key to a distinct piece from apply_plan.created")
+        book = scene.book()
+        for i in pieces.values():
+            book.piece(i)
+        return verify_joins(book, plan.seams, pieces)
 
     @server.tool(annotations=READ)
     def load_plan(file: str) -> dict:

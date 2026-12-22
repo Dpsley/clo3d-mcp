@@ -26,6 +26,12 @@ Pass the same plan to `apply_plan` with `apply=true`. The server saves a checkpo
 
 Use `trace_plan` to recover an existing cut. It lists partial or turned seams that need manual work. `resize_plan` scales the outlines and their guides, then reports where the new sizes no longer match. Curved seams use CLO's arc lengths before stitching.
 
+## Draft from measurements
+
+Start with `draft_tshirt`, `draft_trousers`, `draft_skirt` or `draft_pocket`. All dimensions are in millimeters. The templates produce a plan that you can edit before cutting. They are fitting blocks without seam allowances. Arrange them on the intended avatar before simulation.
+
+For a tee, try a 980 mm chest, 100 mm total ease, 450 mm shoulder span and 225 mm sleeve length. The sleeve cap is solved against the armhole curves. The neck binding is cut to 94% of the neckline by default. After `apply_plan`, pass its `created` mapping to `verify_plan` as `pieces` along with the original plan. It checks edge identities, stitching direction and the residual length after easing. The ordinary `inspect_seams` report shows raw length differences.
+
 ## First fitting
 
 1. Call `session_info`, then `list_patterns`. Indices start at zero.
