@@ -6,7 +6,7 @@ import os
 from mcp.server.fastmcp import FastMCP
 
 from .geometry import outline, seam_fit
-from . import inspection, files, edit, plan, blocks, marker, diagram, mesh, delivery
+from . import inspection, files, edit, plan, blocks, marker, diagram, mesh, delivery, measure
 from .session import Session
 from .transport import Link
 
@@ -47,6 +47,7 @@ def main():
     diagram.register(mcp, scene)
     mesh.register(mcp, scene)
     delivery.register(mcp, scene)
+    measure.register(mcp, scene)
     mcp.run(transport="stdio")
 
 

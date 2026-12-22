@@ -59,6 +59,12 @@ For a tee, try a 980 mm chest, 100 mm total ease, 450 mm shoulder span and 225 m
 
 `button_pairs` reports actual fastening only when the connected API supports it. A sewn tack is never counted as a button. `fasten_buttons` previews by default. CLO 2025.2 does not expose the newer fastening calls through the tested bridge.
 
+## Measure an avatar
+
+`measure_avatar` takes an OBJ in the workspace and a map of sample heights. For a Y-up avatar in millimeters, try `{"file":"body.obj","heights_mm":{"waist":1040,"chest":1280}}`. Set `up="Z"` and `units_to_mm=1000` for a Z-up mesh in meters. Heights start at the lowest referenced vertex unless you supply `floor_mm`.
+
+Use `measure_profile` to locate landmarks first. Arms and legs can appear as separate contours. Each closed contour has a tape measurement around its convex hull and a separate surface length. `compare_fit` compares circumferences on aligned meshes. A positive difference alone cannot rule out clipping.
+
 ## Game meshes
 
 `inspect_obj` separates garment triangles from groups named `Topstitch_*`. It also reports missing UVs and normals, degenerate triangles, bounds and optional edge incidence. UVs outside the unit square can be intentional.
