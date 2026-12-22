@@ -5,7 +5,6 @@ shape. A seam may cover several edges, part of an edge, or run in reverse.
 """
 
 from collections import defaultdict
-from html import escape
 from math import dist, isfinite
 from statistics import median
 
@@ -175,39 +174,7 @@ class Book:
                 "off_axis_seams": [p["seam"] for p in tacks if abs(p["x"] - x) > tolerance]}
 
     def drawing(self, selected):
+        from .diagram import live_map
+
         pieces = [self.piece(i) for i in selected] if selected else self.pieces
-        coords = [p for piece in pieces for line in piece["edges"] for p in line["points"]]
-        if not coords:
-            raise ValueError("No pattern outlines")
-        x, y = zip(*coords)
-        span = max(max(x) - min(x), max(y) - min(y), 80)
-        font = span * 0.011
-        pad = font * 3
-        w, h = max(x) - min(x) + 2 * pad, max(y) - min(y) + 2 * pad
-        chunks = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.2f} {h:.2f}" '
-                  f'font-family="sans-serif" font-size="{font:.2f}" fill="#173329">',
-                  '<rect width="100%" height="100%" fill="#f7f5eb"/>']
-
-        def xy(p):
-            return round(p[0] - min(x) + pad, 3), round(max(y) - p[1] + pad, 3)
-
-        def path(lines):
-            return " ".join(f"{u},{v}" for line in lines for u, v in map(xy, line["points"]))
-
-        for piece in pieces:
-            lines = piece["edges"]
-            if not lines:
-                continue
-            chunks.append(f'<polygon points="{path(lines)}" stroke="#286654" '
-                          f'stroke-width="{font * .10}" fill="#ddede4"/>')
-            for inner in piece["internal"]:
-                chunks.append(f'<polyline points="{path(inner["edges"])}" stroke="#ab663c" '
-                              f'stroke-width="{font * .08}" fill="none"/>')
-            for line in lines:
-                a, b = map(xy, (line["points"][0], line["points"][-1]))
-                chunks.append(f'<text x="{(a[0]+b[0])/2}" y="{(a[1]+b[1])/2}" '
-                              f'text-anchor="middle" fill="#803012">{line["edge"]}</text>')
-            u, v = xy(lines[0]["points"][0])
-            title = escape(str(piece["name"]))
-            chunks.append(f'<text x="{u}" y="{v-font}">{piece["piece"]} · {title}</text>')
-        return "\n".join(chunks + ["</svg>"])
+        return live_map(pieces)

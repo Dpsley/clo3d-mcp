@@ -141,7 +141,7 @@ def register(server, scene):
 
     @tool(annotations=WRITE)
     def pattern_diagram(label: str = "patterns", pieces: list[int] | None = None) -> dict:
-        """Write an SVG index to the workspace. Curves are drawn as control polygons, not cutting templates."""
+        """Write an SVG index to the workspace. Cubic curves are drawn from handles. Check CLO before cutting."""
         text = scene.book().drawing(pieces or [])
         path = scene.output("diagrams", label, ".svg")
         path.write_text(text, encoding="utf-8")

@@ -1,6 +1,10 @@
 # CLO 3D MCP
 
-Inspect a garment while it's open in CLO. Pick two edges, compare their sewn lengths, and export a numbered pattern diagram before making changes.
+Draft garments from measurements, sew them in CLO and verify the actual seam lengths through the Model Context Protocol.
+
+![Numbered front, back, sleeves and neck binding from draft_tshirt](examples/tee.svg)
+
+This example uses `draft_tshirt`, `nest_plan` and `draw_plan`. Numbers inside panels identify the pieces. Circles identify the edges on each piece. Dashed lines mark folds.
 
 ## Connect
 
@@ -10,7 +14,7 @@ Use Python 3.10+ and [uv](https://docs.astral.sh/uv/). In CLO on Windows, open [
 uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp --check
 ```
 
-Register the stdio server with your client. For Codex:
+Register the stdio server with your client. For Codex, run
 
 ```sh
 codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp clo-mcp
@@ -35,9 +39,9 @@ For a tee, try a 980 mm chest, 100 mm total ease, 450 mm shoulder span and 225 m
 ## First fitting
 
 1. Call `session_info`, then `list_patterns`. Indices start at zero.
-2. Use `pattern_diagram` to label the edges. Curves in the diagram are control polygons. Use `inspect_pattern` for the actual arc lengths.
+2. Use `pattern_diagram` to label the edges. Bézier paths use their handles. Other curve types show the control polygon. Use `inspect_pattern` for the actual arc lengths.
 3. Compare a 245 mm armhole and a 251 mm sleeve cap with `compare_seams(245, 251, 6)`. The residual is zero because the sleeve includes 6 mm of ease.
-4. Run `inspect_seams` to check partial and reversed seams. A mismatch is a reason to inspect the cut, not an instruction to shorten it.
+4. Run `inspect_seams` to check partial and reversed seams. Check whether a mismatch represents deliberate ease.
 5. Use `mesh_budget` to find dense pieces and `export_views` for front, back and side views. `export_mesh` writes thin garments without their avatars by default.
 
 `check_outline` and `compare_seams` also work offline. For example, `[[0,0],[0,42],[362,42],[362,0]]` is a cuff with an 808 mm perimeter. Do not repeat the first vertex.
@@ -47,6 +51,7 @@ For a tee, try a 980 mm chest, 100 mm total ease, 450 mm shoulder span and 225 m
 | Task | Tools |
 | --- | --- |
 | Pattern cutting | `create_pattern`, `duplicate_pattern`, `move_pattern`, `flip_pattern`, `add_internal`, `add_note` |
+| Layout | `nest_plan`, `draw_plan`, `cut_list`, `arrange_2d` |
 | Construction | `match_edges`, `sew_edges`, `topstitch`, `elastic`, `seam_tape`, `inspect_placket` |
 | Fit | `place_pattern`, `pattern_settings`, `shrinkage`, `simulate`, `release_pins`, `fit_map` |
 | Materials | `import_fabric`, `assign_fabric`, `fabric_color`, `fabric_usage`, `select_colorway` |
