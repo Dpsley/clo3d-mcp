@@ -87,6 +87,12 @@ Use `measure_profile` to locate landmarks first. Arms and legs can appear as sep
 
 Use `export_for_game` to keep the full export and make a second, compact OBJ. The default removes geometric topstitch groups and converts Y-up millimeters to Z-up meters. For centimeters use `target="centimeters_z_up"`. Use `prepare_obj` on an existing file to specify its units and vertical offset. Both tools copy supported maps found alongside the OBJ and report unresolved references. They do not bake stitches or create skin weights.
 
+## CAD and fitting reviews
+
+Use `export_dxf` for AAMA, ASTM or Gerber-compatible output. `inspect_dxf` reads CLO-style block names and layer 1 spans from ASCII files. For an on-screen check, `preview_3d` sends one of the four CLO views to the client. `fit_report` and `compare_colorways` save local HTML galleries and flag byte-identical frames.
+
+`export_tech_pack` writes CLO's native JSON and supporting files. Review this directory before sharing. It can contain project archives, avatars, images and machine-specific paths. CLO may change the active document to the exported project.
+
 ## Checkpoints and handoff
 
 `new_project` saves a ZPRJ before clearing the scene. Find earlier copies with `list_checkpoints`. `extract_garment` reads one embedded ZPAC from a workspace project without opening it. `export_garment` does the same for the active document on the native adapter. Its Save As step changes the active path.
