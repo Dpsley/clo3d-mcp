@@ -114,9 +114,10 @@ class Garment:
             caps = [key for key, api, fn in [
                 ("seam_geometry", p, "ExportPatternJSON"), ("sew", p, "AddSeamlinePairGroup"),
                 ("simulate", u, "Simulate"), ("mesh", e, "ExportOBJ"),
-                ("button_pairs", p, "GetButtonPairInfoAsJson"), ("fasten_buttons", p, "FastenButtons"),
-                ("buttonholes", p, "CreateButtonholesForButtonHeads"),
-                ("create_buttons", p, "CreateButtonHeads"),
+                ("button_pairs", u, "GetButtonPairInfoAsJson"), ("fasten_buttons", u, "FastenButtons"),
+                ("buttonholes", u, "CreateButtonholesForButtonHeads"),
+                ("unfasten", u, "UnfastenAllButtons"), ("trim_buttons", u, "ConvertTrimsToButtons"),
+                ("partial_seams", p, "AddSeamlinePairGroupPartial"),
             ] if callable(getattr(api, fn, None))]
             return dict(in_clo3d=True, pong=True, implementation="clo-script", capabilities=caps,
                         button_api="button_pairs" in caps)
@@ -175,13 +176,33 @@ class Garment:
         if op == "get_pattern_annotations":
             return {"annotations": p.GetPatternAnnotation(self.piece(q))}
         if op == "button_pairs":
-            raw = p.GetButtonPairInfoAsJson(_number(q["distance"], 0.1, 200),
+            raw = u.GetButtonPairInfoAsJson(_number(q["distance"], 0.1, 200),
                                             _number(q["tolerance"], 0, 100))
             return {"report": json.loads(raw)}
         if op == "fasten_buttons":
-            return {"count": p.FastenButtons(_number(q["distance"], 0.1, 200))}
+            return {"count": u.FastenButtons(_number(q["distance"], 0.1, 200))}
         if op == "make_buttonholes":
-            return {"created": p.CreateButtonholesForButtonHeads()}
+            return {"created": u.CreateButtonholesForButtonHeads()}
+        if op == "unfasten":
+            return {"removed": u.UnfastenAllButtons()}
+        if op == "trim_buttons":
+            style = _index(q["style"], u.GetTrimStyleCount(False))
+            return {"converted": u.ConvertTrimsToButtons(style, bool(q["head"]))}
+        if op == "sew_partial":
+            table = self.capture()["line_lengths"]
+            sides = []
+            for side in (q["a"], q["b"]):
+                i = _index(side["piece"], len(table))
+                edge = _index(side["edge"], len(table[i]["outline"]))
+                lo, hi = side["span"]
+                if not 0 <= lo < hi <= 1:
+                    raise ValueError("Invalid seam interval")
+                sides.extend([i, edge, lo, hi, bool(side["forward"])])
+            before = p.GetSeamlinePairGroupCount()
+            status = p.AddSeamlinePairGroupPartial(*sides)
+            if status != 0 or p.GetSeamlinePairGroupCount() != before + 1:
+                raise RuntimeError("CLO could not confirm the partial seam (code %s)" % status)
+            return {"sewn": True, "seam_index": before}
         if op == "save_project":
             path = _path(q, (".zprj",), new=True)
             result = e.ExportZPrjW(path, False) if hasattr(e, "ExportZPrjW") else e.ExportZPrj(path)
@@ -263,7 +284,8 @@ class Garment:
                 raise RuntimeError("CLO did not append one new piece. Inspect the pattern list.")
             return {"pattern_index": before}
         if op == "sew_lines":
-            first, second = self.seam_side(q, "a"), self.seam_side(q, "b")
+            table = self.capture()["line_lengths"]
+            first, second = self.seam_side(q, "a", table), self.seam_side(q, "b", table)
             if first == second:
                 raise ValueError("Cannot sew an edge to itself")
             left, right = bool(q["direction_a"]), bool(q["direction_b"])
@@ -285,7 +307,7 @@ class Garment:
             result = self.imp.ImportOBJ(path, opts)
             return {"imported": result, "avatar_count": self.e.GetAvatarCount()}
         if op == "load_pose":
-            return {"loaded": self.imp.ImportFile(_path(q, (".pos", ".zpose", ".pose")))}
+            return {"loaded": self.imp.ImportPose(_path(q, (".pos", ".zpose", ".pose")))}
         if op == "save_pose":
             return {"path": self.e.ExportPose(_path(q, (".pos",), new=True))}
         if op == "set_simulation_quality":
@@ -359,11 +381,11 @@ class Garment:
             return {"piece": i, "edge": k, "enabled": q["enabled"]}
         raise ValueError("Unsupported CLO operation")
 
-    def seam_side(self, params, suffix):
+    def seam_side(self, params, suffix, table):
         i = _index(params["pattern_" + suffix], self.p.GetPatternCount())
         child = params.get("internal_shape_" + suffix)
         k = params["line_" + suffix]
-        row = self.capture()["line_lengths"][i]
+        row = table[i]
         if child is None:
             return (i, _index(k, len(row["outline"])))
         _index(child, len(row["internal_shapes"]))

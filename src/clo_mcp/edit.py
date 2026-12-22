@@ -339,6 +339,51 @@ def register(server, scene):
         return scene.change("remove_all_pins")
 
     @tool(annotations=EDIT)
+    def sew_partial(piece_a: int, edge_a: int, start_a: float, end_a: float,
+                    piece_b: int, edge_b: int, start_b: float, end_b: float,
+                    same_direction: bool = False, ease_mm: float = 0, tolerance_mm: float = 2,
+                    apply: bool = False) -> dict:
+        """Check or sew two outline intervals. Each interval uses increasing fractions from 0 to 1."""
+        if (piece_a, edge_a) == (piece_b, edge_b):
+            raise ValueError("Choose distinct edges")
+        book = scene.book()
+        sides, sizes = [], []
+        for piece, edge, low, high, forward in (
+            (piece_a, edge_a, start_a, end_a, True), (piece_b, edge_b, start_b, end_b, same_direction)
+        ):
+            if not 0 <= low < high <= 1:
+                raise ValueError("Use 0 <= start < end <= 1")
+            sizes.append(book.edge(piece, edge)["mm"] * (high - low))
+            sides.append(dict(piece=piece, edge=edge, span=[low, high], forward=forward))
+        comparison = seam_fit(*sizes, ease_mm, tolerance_mm)
+        supported = "partial_seams" in scene.status()["capabilities"]
+        result = dict(applied=False, supported=supported, comparison=comparison, sides=sides)
+        if apply and supported and comparison["within_tolerance"]:
+            result.update(scene.change("sew_partial", a=sides[0], b=sides[1]), applied=True)
+        return result
+
+    @tool(annotations=EDIT)
+    def unfasten_buttons(release_all: bool = False) -> dict:
+        """Release every fastener while keeping heads and holes. Saves a checkpoint first."""
+        if not release_all:
+            raise ValueError("Use release_all to release all buttons in the garment")
+        if "unfasten" not in scene.status()["capabilities"]:
+            raise BridgeError("CLO does not expose UnfastenAllButtons through this connection")
+        safety = scene.checkpoint("Before-unfastening")
+        return {**safety, **scene.change("unfasten")}
+
+    @tool(annotations=EDIT)
+    def convert_button_trims(trim_style: int, make_heads: bool = True,
+                             replace_trims: bool = False) -> dict:
+        """Replace one style of glued trims with CLO button heads or holes. Source trims are removed."""
+        if not replace_trims or trim_style < 0:
+            raise ValueError("Choose one non-negative trim style and confirm replace_trims")
+        if "trim_buttons" not in scene.status()["capabilities"]:
+            raise BridgeError("CLO does not expose ConvertTrimsToButtons through this connection")
+        safety = scene.checkpoint("Before-trim-conversion")
+        return {**safety, **scene.change("trim_buttons", style=trim_style, head=make_heads)}
+
+    @tool(annotations=EDIT)
     def fasten_buttons(max_distance_mm: float = 25, create_holes: bool = False,
                        apply: bool = False) -> dict:
         """Preview or apply CLO's native garment-wide fastening. Requires a compatible CLO API and bridge."""
