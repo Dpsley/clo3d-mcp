@@ -28,6 +28,18 @@ If you already run a compatible native CLO bridge, append `--backend native` to 
 
 `check_outline` and `compare_seams` also work offline. For example, `[[0,0],[0,42],[362,42],[362,0]]` is a cuff with an 808 mm perimeter. Do not repeat the first vertex.
 
+## Working in CLO
+
+| Task | Tools |
+| --- | --- |
+| Pattern cutting | `create_pattern`, `duplicate_pattern`, `move_pattern`, `flip_pattern`, `add_internal`, `add_note` |
+| Construction | `match_edges`, `sew_edges`, `topstitch`, `elastic`, `seam_tape`, `inspect_placket` |
+| Fit | `place_pattern`, `pattern_settings`, `shrinkage`, `simulate`, `release_pins`, `fit_map` |
+| Materials | `import_fabric`, `assign_fabric`, `fabric_color`, `fabric_usage`, `select_colorway` |
+| Delivery | `checkpoint`, `open_project`, `export_views`, `export_mesh`, `export_fabric` |
+
+`button_pairs` reports actual fastening only when the connected API supports it. A sewn tack is never counted as a button. `fasten_buttons` previews by default. CLO 2025.2 does not expose the newer fastening calls through the tested bridge.
+
 ## Files and compatibility
 
 Outputs go to new folders under `~/Documents/CLO-MCP`. Set `CLO_MCP_WORKSPACE` in both CLO and the server to choose another folder. A checkpoint uses Save As, so check the active path before saving again. A timeout does not retry the command. Look for an open dialog before continuing.

@@ -299,7 +299,7 @@ class Garment:
             p.SetPatternPieceMove(i, _number(q["dx"], -10000, 10000), _number(q["dy"], -10000, 10000))
             return {"position": p.GetPatternPiecePos(i)}
         if op == "copy_pattern":
-            new = p.CopyPatternPieceMove(i, _number(q["dx"], -10000, 10000), _number(q["dy"], -10000, 10000))
+            new = p.CopyPatternPiecePos(i, _number(q["x"], -100000, 100000), _number(q["y"], -100000, 100000))
             return {"pattern_index": new}
         if op == "flip_pattern":
             p.FlipPatternPiece(i, bool(q["horizontal"]), True)
