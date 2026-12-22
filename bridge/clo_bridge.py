@@ -122,6 +122,8 @@ class Garment:
                 ("fabric_finish", f, "SetRoughnessValueIntensity"),
                 ("colorway_copy", u, "CopyColorway"), ("colorway_name", u, "SetColorwayName"),
                 ("fabric_physics", f, "ChangeFabricWithJson"),
+                ("dxf_in", self.imp, "ImportDXF"), ("dxf_out", e, "ExportDXF"),
+                ("tech_pack", e, "ExportTechPack"), ("turntable", e, "ExportTurntableImages"),
             ] if callable(getattr(api, fn, None))]
             return dict(in_clo3d=True, pong=True, implementation="clo-script", capabilities=caps,
                         button_api="button_pairs" in caps)
@@ -207,12 +209,60 @@ class Garment:
             if status != 0 or p.GetSeamlinePairGroupCount() != before + 1:
                 raise RuntimeError("CLO could not confirm the partial seam (code %s)" % status)
             return {"sewn": True, "seam_index": before}
+        if op == "get_garment_info":
+            info = e.ExportGarmentInformationToStream()
+            return {"garment_info": json.loads(info) if info else {}}
+        if op == "new_project":
+            u.NewProject()
+            return {"created": not p.GetPatternCount()}
+        if op == "export_thumbnail":
+            return {"path": e.ExportThumbnail3D(_path(q, (".png",), new=True))}
+        if op == "export_turntable":
+            path = _path(q, (".png",), new=True)
+            count = _number(q.get("count", 12), 4, 36)
+            size = _number(q.get("size", 768), 256, 2048)
+            return {"files": e.ExportTurntableImages(path, count, size, size, 0)}
+        if op == "export_tech_pack":
+            path = _path(q, (".json",), new=True)
+            opts = self.option_type("ExportTechpackOption")
+            opts.m_bSaveZpac = True
+            opts.m_bSaveZprj = False
+            opts.m_bCaptureSceneThumbnailWithoutAvatar = True
+            opts.m_bCaptureSceneThumbnailWithAvatar = True
+            e.ExportTechPack(path, opts)
+            return {"exported": Path(path).is_file()}
+        if op == "export_dxf":
+            path = _path(q, (".dxf",), new=True)
+            opts = self.option_type("ExportDxfOption")
+            opts.m_ExportDXFFormatType = _index(q["format"], 3)
+            opts.m_ExportBBType = _index(q["bounding_box"], 3)
+            opts.m_bCheckedConvertCtoS = bool(q["curves_to_straight"])
+            opts.m_bOptimizeCurvePoints = bool(q["optimize_curve_points"])
+            opts.m_bMetric = bool(q["metric"])
+            opts.m_bExportWithoutGrading = bool(q["without_grading"])
+            opts.m_bExportWithoutBaselines = bool(q["without_baselines"])
+            opts.m_bDuplicateNotch = bool(q["remove_duplicate_notches"])
+            opts.m_bExportSelectedPatterns = False
+            opts.m_RotateAngle = _number(q["rotate"], -360, 360)
+            opts.m_fScale = _number(q["scale"], .01, 100)
+            return {"path": e.ExportDXF(path, opts)}
+        if op == "import_dxf":
+            path = _path(q, (".dxf",))
+            opts = self.option_type("ImportDxfOption")
+            opts.m_bAppend = True
+            opts.m_bAutoScale = False
+            opts.m_Scale = _number(q["scale"], .01, 100)
+            opts.m_Angle = _number(q["rotate"], -360, 360)
+            opts.m_bIncludeNotchs = True
+            opts.m_bImportPatternAnnotation = True
+            opts.m_bAutoDistribute = bool(q["distribute"])
+            return {"imported": self.imp.ImportDXF(path, opts)}
         if op == "save_project":
             path = _path(q, (".zprj",), new=True)
             result = e.ExportZPrjW(path, False) if hasattr(e, "ExportZPrjW") else e.ExportZPrj(path)
             return {"saved": bool(result)}
         if op == "open_file":
-            path = _path(q, (".zprj",))
+            path = _path(q, (".zprj", ".zpac"))
             return {"opened": getattr(self.imp, "ImportFileW", self.imp.ImportFile)(path)}
         if op == "export_garment":
             return {"path": e.ExportZPac(_path(q, (".zpac",), new=True))}
@@ -231,12 +281,16 @@ class Garment:
             return {"paths": paths}
         return self.edit(op, q)
 
+    def option_type(self, name):
+        for module in (self.e, self.imp):
+            constructor = getattr(module, name, None) or getattr(module, "New"+name, None)
+            if callable(constructor):
+                return constructor()
+        import ApiTypes
+        return getattr(ApiTypes, name)()
+
     def options(self, values):
-        ctor = getattr(self.e, "ImportExportOption", None) or getattr(self.e, "NewImportExportOption", None)
-        if not ctor:
-            import ApiTypes
-            ctor = ApiTypes.ImportExportOption
-        opts = ctor()
+        opts = self.option_type("ImportExportOption")
         opts.bExportGarment = True
         opts.bExportAvatar = bool(values.get("bExportAvatar", False))
         opts.bThin = bool(values.get("bThin", True))
@@ -366,7 +420,9 @@ class Garment:
             result = self.imp.ImportOBJ(path, opts)
             return {"imported": result, "avatar_count": self.e.GetAvatarCount()}
         if op == "load_pose":
-            return {"loaded": self.imp.ImportPose(_path(q, (".pos", ".zpose", ".pose")))}
+            path = _path(q, (".pos", ".zpose", ".pose"))
+            return {"loaded": self.imp.ImportPose(path, bool(q.get("pose_and_translation")),
+                                                   bool(q.get("bottom_to_ground")))}
         if op == "save_pose":
             return {"path": self.e.ExportPose(_path(q, (".pos",), new=True))}
         if op == "set_simulation_quality":

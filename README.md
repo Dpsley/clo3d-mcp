@@ -87,6 +87,12 @@ Use `measure_profile` to locate landmarks first. Arms and legs can appear as sep
 
 Use `export_for_game` to keep the full export and make a second, compact OBJ. The default removes geometric topstitch groups and converts Y-up millimeters to Z-up meters. For centimeters use `target="centimeters_z_up"`. Use `prepare_obj` on an existing file to specify its units and vertical offset. Both tools copy supported maps found alongside the OBJ and report unresolved references. They do not bake stitches or create skin weights.
 
+## Checkpoints and handoff
+
+`new_project` saves a ZPRJ before clearing the scene. Find earlier copies with `list_checkpoints`. `extract_garment` reads one embedded ZPAC from a workspace project without opening it. `export_garment` does the same for the active document on the native adapter. Its Save As step changes the active path.
+
+If a command takes too long, check CLO for a dialog. Use `pending_commands` and `late_result` with the returned ticket to collect a delayed reply. Never repeat an edit until you know its outcome.
+
 ## Files and compatibility
 
 Outputs go to new folders under `~/Documents/CLO-MCP`. Set `CLO_MCP_WORKSPACE` in both CLO and the server to choose another folder. A checkpoint uses Save As, so check the active path before saving again. A timeout does not retry the command. Look for an open dialog before continuing.

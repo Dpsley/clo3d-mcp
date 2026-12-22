@@ -58,6 +58,12 @@ def _exclusive(directory: Path):
 def _send(request: Path, response: Path, command: str, params: dict,
           ticket: str, timeout: float, session: str | None) -> dict:
     if request.exists() or response.exists():
+        if response.exists() and not response.is_symlink():
+            pending = read_message(response).get("id")
+            if isinstance(pending, str) and len(pending) == 36 and pending.isascii() and all(
+                    c in "0123456789abcdef-" for c in pending):
+                if response.with_name(pending+".late").exists():
+                    raise BridgeError(f"Collect the completed response with late_result, ticket {pending}")
         raise BridgeError("CLO mailbox is occupied. No files were replaced.")
     payload = {"id": ticket, "type": command, "params": params}
     if session:
@@ -90,10 +96,15 @@ def _send(request: Path, response: Path, command: str, params: dict,
         time.sleep(0.04)
     try:
         if request.exists() and read_message(request).get("id") == ticket:
-            request.unlink(missing_ok=True)
+            request.unlink()
+            raise BridgeError(f"{command} expired before CLO took the request. Check the bridge.")
     except (OSError, ValueError):
         pass
-    raise BridgeError(f"{command} timed out. Check CLO for a dialog and inspect the scene before retrying.")
+    # The host may already be inside a modal operation. Keep its ownership receipt across restarts.
+    with request.with_name(ticket+".late").open("x", encoding="utf-8") as file:
+        json.dump({"id": ticket, "command": command, "time": time.time()}, file)
+    raise BridgeError(f"{command} is still pending. Check CLO and call late_result with ticket {ticket}. "
+                      "Do not repeat the edit.")
 
 
 class Link:
@@ -103,6 +114,37 @@ class Link:
         self.backend = backend
         self.directory = directory or (home() if backend == "script" else legacy_home())
         self.lock = threading.RLock()
+
+    def pending(self):
+        rows = []
+        for f in self.directory.glob("*.late"):
+            if f.is_symlink() or f.stat().st_size > 1024:
+                continue
+            try:
+                entry = read_message(f)
+                if str(uuid.UUID(f.stem)) == f.stem == entry["id"]:
+                    rows.append({"ticket": f.stem, "command": entry["command"], "time": entry["time"]})
+            except (KeyError, ValueError, OSError, BridgeError):
+                continue
+        return sorted(rows, key=lambda x: x["time"], reverse=True)[:50]
+
+    def collect(self, ticket):
+        if str(uuid.UUID(ticket)) != ticket:
+            raise ValueError("Invalid ticket")
+        marker = self.directory / (ticket+".late")
+        filename = "response.json" if self.backend == "native" else ticket+".reply"
+        response = self.directory / filename
+        with self.lock, _exclusive(self.directory):
+            if (not marker.is_file() or marker.is_symlink() or read_message(marker).get("id") != ticket):
+                raise BridgeError("This ticket does not belong to an outstanding command")
+            if not response.exists():
+                return {"pending": True, "ticket": ticket}
+            reply = read_message(response)
+            if response.is_symlink() or reply.get("id") != ticket:
+                raise BridgeError("Different response in the mailbox. Left it intact.")
+            response.unlink()
+            marker.unlink()
+            return {"pending": False, "response": reply}
 
     def call(self, operation: str, timeout: float = 25, **kwargs) -> dict:
         if not operation.isidentifier() or operation.startswith("_"):
@@ -114,6 +156,14 @@ class Link:
                 if not self.directory.is_dir():
                     raise BridgeError("No compatible native CLO mailbox. Check the bridge in CLO.")
                 with _exclusive(self.directory):
+                    status = self.directory / "status.json"
+                    if status.is_file() and not status.is_symlink():
+                        try:
+                            state = read_message(status)
+                        except (OSError, ValueError):
+                            state = {}
+                        if state.get("state") == "busy" and abs(time.time()-state.get("time", 0)) < 300:
+                            raise BridgeError("CLO is handling another request. Check the active operation first.")
                     return _send(self.directory / "request.json", self.directory / "response.json",
                                  operation, params, ticket, timeout, None)
             state = self.directory / "session.json"
