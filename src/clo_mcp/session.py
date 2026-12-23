@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 from .book import Book
-from .transport import BridgeError, Link
+from .transport import BridgeError, Link, active_backend, matching_native
 
 
 def workspace() -> Path:
@@ -45,8 +45,9 @@ def ensure_file(file: Path, archive: bool = False) -> int:
 
 
 class Session:
-    def __init__(self, link: Link, root: Path | None = None, read_only=False):
+    def __init__(self, link: Link, root: Path | None = None, read_only=False, auto=False):
         self.link = link
+        self.auto = auto
         self.root = (root or workspace()).resolve()
         self.read_only = read_only
 
@@ -61,16 +62,41 @@ class Session:
         self.writable()
         return self.query(op, **args)
 
+    def bounds(self, mesh_fallback=False):
+        result = self.query("get_cloth_bounds")
+        if result.get("vertex_count") or result.get("source") == "empty" or self.link.backend != "script":
+            return result
+        # Older Python bindings accept an output list but leave it empty.
+        # A co-located native adapter can read the original solver vertices.
+        if self.auto and matching_native(self.link.directory):
+            native = Link("native")
+            if not native.pending():
+                data = native.call("get_cloth_bounds")
+                if data.get("vertex_count") and matching_native(self.link.directory):
+                    return {**data, "source": "native_solver"}
+        if mesh_fallback and result.get("source") == "unavailable":
+            return self.query("get_panel_bounds", timeout=120)
+        return result
+
     def book(self):
         return Book(self.query("get_pattern_geometry", timeout=40))
 
     def status(self):
-        ping = self.query("ping", timeout=4)
+        # Reconnect only on explicit inspection, never in the middle of a tool
+        # or while the current mailbox has outstanding results.
+        candidate = self.link
+        if self.auto:
+            backend = active_backend()
+            if backend != self.link.backend and not self.link.pending():
+                candidate = Link(backend)
+        ping = candidate.call("ping", timeout=4)
         if not ping.get("in_clo3d"):
             raise BridgeError("The bridge is not running inside CLO")
-        info = self.query("get_project_info")
+        info = candidate.call("get_project_info")
+        self.link = candidate
         return {"backend": self.link.backend, "read_only": self.read_only,
                 "workspace": str(self.root), "project": info,
+                "bridge_version": ping.get("bridge_version"),
                 "capabilities": ping.get("capabilities", []),
                 "implementation": ping.get("implementation", "compatible"),
                 "button_api": bool(ping.get("button_api", False))}
@@ -111,9 +137,12 @@ class Session:
         dest = self.output("exports", label, "." + fmt)
         options = dict(bExportGarment=True, bExportAvatar=avatar, bWeld=weld,
                        bThin=thin, scale=scale)
-        self.change("export_" + fmt, file_path=dest.as_posix(), options=options, timeout=180)
+        response = self.change("export_" + fmt, file_path=dest.as_posix(), options=options, timeout=180)
         ensure_file(dest)
-        return self.manifest(dest.parent)
+        result = self.manifest(dest.parent)
+        if response.get("warnings"):
+            result["warnings"] = response["warnings"]
+        return result
 
     def manifest(self, folder):
         files = sorted(f for f in folder.rglob("*")

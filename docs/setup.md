@@ -4,25 +4,25 @@ The server runs as a local stdio process. A separate bridge inside CLO performs 
 
 ## Plugin installation
 
-The [release page](https://github.com/Dpsley/clo3d-mcp/releases/tag/v0.1.3) includes the plugin ZIP and the equivalent `.plugin` file. Follow the [plugin instructions](../README.md#install-the-plugin) for the packaged integration. The following JSON and terminal commands are for manual registration.
+The [release page](https://github.com/Dpsley/clo3d-mcp/releases/tag/v0.2.0) includes the plugin ZIP and the equivalent `.plugin` file. Follow the [plugin instructions](../README.md#install-the-plugin) for the packaged integration. The following JSON and terminal commands are for manual registration.
 
-If you see **Invalid plugin package**, import `clo3d-mcp-plugin-0.1.3.zip` directly. The archive root must contain `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.mcp.json` and `skills/clo3d/SKILL.md`. A wheel, source tarball or Python script cannot be installed by a plugin importer.
+If you see **Invalid plugin package**, import `clo3d-mcp-plugin-0.2.0.zip` directly. The archive root must contain `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.mcp.json` and `skills/clo3d/SKILL.md`. A wheel, source tarball or Python script cannot be installed by a plugin importer.
 
-The plugin uses `--backend auto`. To select one bridge explicitly, use the manual instructions below. If a freshly installed client cannot launch `uvx`, check its PATH and restart it. For the CLI installer, `codex mcp list` should include `clo3d-patterns`.
+The plugin uses `--backend auto`. Call `session_info` after starting the bundled script. This rechecks the available bridges, preferring the script. The server keeps the current connection while a late result is outstanding. To select one bridge explicitly, use the manual instructions below. If a freshly installed client cannot launch `uvx`, check its PATH and restart it. For the CLI installer, `codex mcp list` should include `clo3d-patterns`.
 
 ## Windows
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. Run this command in a terminal.
 
    ```sh
-   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.3 clo-mcp --install-bridge
+   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.0 clo-mcp --install-bridge
    ```
 
 2. Open the printed Python file in CLO using **Edit → Python Script** and run it. Repeat this step after restarting CLO. The script uses the Python runtime supplied by the app.
 3. Check connectivity with the following command.
 
    ```sh
-   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.3 clo-mcp --check
+   uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.0 clo-mcp --check
    ```
 
 4. Add the server to your MCP client and restart the client if it does not refresh its tool list. Start with `session_info` and check the active project name.
@@ -36,7 +36,7 @@ Merge this server into your existing `mcpServers` object.
   "mcpServers": {
     "clo": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/Dpsley/clo3d-mcp@v0.1.3", "clo-mcp"]
+      "args": ["--from", "git+https://github.com/Dpsley/clo3d-mcp@v0.2.0", "clo-mcp"]
     }
   }
 }
@@ -53,10 +53,23 @@ If [mcp-for-clo3d](https://github.com/ttiimmaacc/mcp-for-clo3d) is already runni
 | Inspection, cutting, sewing, simulation, snapshots and mesh export | Exercised on Windows with CLO 2025.2.236 | Requires corresponding CLO Python functions |
 | ZPAC handoff | Extracted from a verified project checkpoint | Direct export |
 | Base texture and material colors | Supported | Supported |
+| Additional collision thickness | Unavailable | `collision_settings`, `set_collision_thickness`, `apply_collision_profile` |
 | Additional material maps, colorway creation and DXF append | Unavailable | Requires supporting API functions |
 | Button pairing, fastening and partial edge sewing | Unavailable on the tested host | Detected at runtime on newer CLO versions |
 
-The independent script has protocol and adapter tests. Live testing used the native adapter. macOS is unverified. A host without a supported main-thread event loop cannot run the script.
+Windows testing used CLO 2025.2.236 with both adapters. The script reported 24 panels and 66 seam groups in the test document. A four-panel edit was verified and reversed, with all 20 other values unchanged. macOS is unverified. A host without a supported main-thread event loop cannot run the script.
+
+## Collision settings
+
+Use `--group fit` for the collision tools and `--group inspect` for `session_info`. The packaged plugin includes both groups. A manual `--backend native` session stays on the native adapter. Select `auto` or `script` to use the bundled bridge.
+
+The bridge verifies all collision values after an edit, including unselected pieces. If CLO clamps a value or modifies a linked panel, the bridge tries to restore the original settings and reports the result. Inspect the garment if rollback could not be verified. No collision command saves the project or advances the simulation. After a stale revision, read the current selection again. Keep a project checkpoint for changes in shape or drape.
+
+## Reading cloth bounds
+
+CLO versions differ in how they return `GetClothPositions`. The bridge checks both the return value and the older output-list signature. When neither yields data, automatic mode can read solver positions from an idle native adapter with the same live process ID. This exception is limited to bounds reads. The active bridge remains unchanged.
+
+In script mode, `cloth_bounds` can measure a temporary thin OBJ using the named pattern groups. It excludes unrelated groups such as hardware, checks that all requested groups are present and removes the temporary directory after the call. The OBJ result reports exported mesh vertices. Use `mesh_fallback=false` to skip temporary exports. For repeated measurements in `settle`, the fallback defaults to off to avoid unnecessary disk activity.
 
 ## Workspace and recovery
 
@@ -78,7 +91,7 @@ uv run python -m unittest discover -s tests
 
 ## OpenAI Platform
 
-The [OpenAI desktop build](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp-openai-windows-0.1.3.zip) is a Windows x64 package for organizations approved to submit local MCP servers. The server runs through the Windows Python launcher with CPython 3.12 x64. Runtime dependencies are included. The package does not install Python, CLO or any system service.
+The [OpenAI desktop build](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo3d-mcp-openai-windows-0.2.0.zip) is a Windows x64 package for organizations approved to submit local MCP servers. The server runs through the Windows Python launcher with CPython 3.12 x64. Runtime dependencies are included. The package does not install Python, CLO or any system service.
 
 1. Check [desktop submission eligibility](https://developers.openai.com/plugins/deploy/desktop-only). For eligible organizations the portal labels the desktop path **Skills only**. Include the local server from the first upload.
 2. Select the Windows ZIP itself. A warning that MCP configuration will be skipped means the submission would lose live CLO tools. Resolve eligibility before proceeding.

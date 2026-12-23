@@ -14,20 +14,20 @@ Five panels, 15 seams, 13,569 triangles. This tee was drafted through MCP, simul
 
 ## Install the plugin
 
-For an approved **OpenAI Platform** desktop submission, use [clo3d-mcp-openai-windows-0.1.3-site.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp-openai-windows-0.1.3-site.zip). It bundles the server and its libraries for Windows x64 with Python 3.12. [Local MCP submissions](https://developers.openai.com/plugins/deploy/desktop-only) require organization approval. The following instructions cover personal installation.
+For an approved **OpenAI Platform** desktop submission, use [clo3d-mcp-openai-windows-0.2.0.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo3d-mcp-openai-windows-0.2.0.zip). It bundles the server and its libraries for Windows x64 with Python 3.12. [Local MCP submissions](https://developers.openai.com/plugins/deploy/desktop-only) require organization approval. The following instructions cover personal installation.
 
-Download [clo3d-mcp-plugin-0.1.3.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp-plugin-0.1.3.zip) and import the ZIP in your plugin manager. Use [clo3d-mcp.plugin](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo3d-mcp.plugin) if it asks for a `.plugin` file. Both contain the same files. GitHub's automatic source archives are for development.
+Download [clo3d-mcp-plugin-0.2.0.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo3d-mcp-plugin-0.2.0.zip) and import the ZIP in your plugin manager. Use [clo3d-mcp.plugin](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo3d-mcp.plugin) if it asks for a `.plugin` file. Both contain the same files. GitHub's automatic source archives are for development.
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first. The client must be able to run `uvx` on its PATH. On the first run, it downloads the matching server wheel from GitHub Releases and resolves Python dependencies.
 
 To install directly from GitHub in Codex CLI, run these two commands instead of importing the ZIP.
 
 ```sh
-codex plugin marketplace add Dpsley/clo3d-mcp --ref v0.1.3
+codex plugin marketplace add Dpsley/clo3d-mcp --ref v0.2.0
 codex plugin add clo3d-mcp@dpsley
 ```
 
-Open `bridge/clo_bridge.py` from the extracted download in CLO under **Edit → Python Script** and run it once per CLO session. You can also [download just the bridge](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.1.3/clo_bridge.py). Skip this step if you already use a compatible native bridge.
+Open `bridge/clo_bridge.py` from the extracted download in CLO under **Edit → Python Script** and run it once per CLO session. You can also [download just the bridge](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo_bridge.py). The native adapter can handle many operations on its own. For per-panel collision control, run the included script and call `session_info`.
 
 Start a new chat and ask for the active CLO project and version. The plugin checks for the bundled script first, then a live native bridge. It keeps that choice for the server process. If you started a native bridge after the client, restart the client. If the project already has a manual MCP entry, use only one connection at a time.
 
@@ -38,19 +38,19 @@ Use this path for clients without plugin support.
 Use Python 3.10+ and [uv](https://docs.astral.sh/uv/). Copy the bundled script to the workspace.
 
 ```sh
-uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.3 clo-mcp --install-bridge
+uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.0 clo-mcp --install-bridge
 ```
 
 In CLO on Windows, open the printed file with [Edit → Python Script](https://developer.clo3d.com/python.html) and run it once per session. Keep CLO open. The [script](bridge/clo_bridge.py) runs on the application's event loop.
 
 ```sh
-uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.3 clo-mcp --check
+uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.0 clo-mcp --check
 ```
 
 Register the stdio server with your client. For Codex, run
 
 ```sh
-codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.1.3 clo-mcp
+codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.0 clo-mcp
 ```
 
 If you already run a compatible native CLO bridge, append `--backend native` to both commands. That adapter uses the existing bridge's local mailbox. Don't start a second listener on that mailbox. Append `--read-only` for inspection without editing or file export.
@@ -94,6 +94,17 @@ This layout uses `draft_tshirt`, `nest_plan` and `draw_plan`. Numbers inside pan
 
 `check_outline` and `compare_seams` also work offline. For example, `[[0,0],[0,42],[362,42],[362,0]]` is a cuff with an 808 mm perimeter. Do not repeat the first vertex.
 
+## Adjust contact between panels
+
+For a waistband that catches on a tucked shirt, inspect the front panels before changing the entire garment. Use the bundled script and the `fit` group. In `session_info`, look for `collision_read` and `collision_write`. All values here are millimeters. The [CLO collision setting](https://support.clo3d.com/hc/en-us/articles/115002798068-Adjust-Collision-Thickness) controls contact during simulation. It leaves rendered fabric thickness alone.
+
+1. Read `collision_settings` with `{"pieces":[1,2]}`. Check the panel names, layers, particle distances and existing values. Without a selection the tool pages through the project.
+2. Preview `set_collision_thickness` with `{"pieces":[1,2],"thickness_mm":3.5}`. Check the proposed changes.
+3. To apply, send the same arguments with `"preview_only":false` and the returned `revision` as `expected_revision`. The bridge checks every panel after writing. Save the returned `restore` object.
+4. Simulate a short pass and inspect the fit. To undo the thickness edit, pass the `restore` object to `apply_collision_profile`, review the preview, then repeat with `"preview_only":false`. This restores the settings. Re-simulate to evaluate the drape.
+
+Use `apply_collision_profile` to set different distances in one edit, for example `{"settings":[{"piece":1,"thickness_mm":3.5},{"piece":2,"thickness_mm":4}]}`. The server accepts 1–256 distinct indices and 0–100 mm per piece. The revision covers the document name and path, pattern order, names and collision values. It cannot detect every geometry change. Review the active project and selection after opening or editing a garment.
+
 ## Working in CLO
 
 | Task | Tools |
@@ -128,6 +139,12 @@ Use `measure_profile` to locate landmarks first. Arms and legs can appear as sep
 
 Use `export_for_game` to keep the full export and make a second, compact OBJ. The default removes geometric topstitch groups and converts Y-up millimeters to Z-up meters. For centimeters use `target="centimeters_z_up"`. Use `prepare_obj` on an existing file to specify its units and vertical offset. Both tools copy supported maps found alongside the OBJ and report unresolved references. They do not bake stitches or create skin weights.
 
+### Measuring the drape
+
+`cloth_bounds` reports the source of the measurement. Solver positions and exported mesh vertices can have different counts at seams. If the Python API returns no positions, `auto` can read them through a native adapter in the same CLO process. Without that adapter, the tool measures the faces in a temporary garment OBJ and removes it. Pass `mesh_fallback=false` to skip this step. The iterative `settle` tool uses temporary OBJs only when explicitly enabled.
+
+If a CLO build cannot expose its weld setting to Python, `export_mesh` returns the files with a warning. Verify the seam topology before using the mesh in production.
+
 ## CAD and fitting reviews
 
 Use `export_dxf` for AAMA, ASTM or Gerber-compatible output. `inspect_dxf` reads CLO-style block names and layer 1 spans from ASCII files. For an on-screen check, `preview_3d` sends one of the four CLO views to the client. `fit_report` and `compare_colorways` save local HTML galleries and flag byte-identical frames.
@@ -144,7 +161,7 @@ If a command takes too long, check CLO for a dialog. Use `pending_commands` and 
 
 Outputs go to new folders under `~/Documents/CLO-MCP`. Set `CLO_MCP_WORKSPACE` in both CLO and the server to choose another folder. A checkpoint uses Save As, so check the active path before saving again. A timeout does not retry the command. Look for an open dialog before continuing.
 
-The native adapter has been exercised in CLO 2025.2.236 on Windows. The standalone script is tested against the local protocol. Neither connection exposes a generic Python execution command or opens a network port. Trust only local clients you want to operate your CLO session.
+Both the bundled script and the native adapter have been exercised in CLO 2025.2.236 on Windows. Live script checks covered a 24-panel garment, collision edits and restoration, seam geometry, mesh counts and OBJ export. Neither connection exposes a generic Python execution command or opens a network port. Trust only local clients you want to operate your CLO session.
 
 ## Development
 

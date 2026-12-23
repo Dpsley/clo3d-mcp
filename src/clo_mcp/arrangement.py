@@ -108,7 +108,7 @@ def arrange(scene, items, apply, checkpoint):
 def movement(before, after):
     if not before.get("vertex_count") or not after.get("vertex_count"):
         return None
-    if before["vertex_count"] != after["vertex_count"]:
+    if before["vertex_count"] != after["vertex_count"] or before.get("source") != after.get("source"):
         return None
     return max(dist(before[k], after[k]) for k in ("min", "max"))
 
@@ -166,21 +166,21 @@ def register(server, scene):
 
     @tool(annotations=EDIT)
     def settle(steps_per_pass: int = 25, max_passes: int = 8, movement_mm: float = 1.5,
-               consecutive: int = 2) -> dict[str, object]:
-        """Simulate in short passes until cloth bounds stabilize. Local wrinkles can still move inside these bounds."""
+               consecutive: int = 2, mesh_fallback: bool = False) -> dict[str, object]:
+        """Simulate until outer bounds stabilize. Set mesh_fallback=true to allow a temporary OBJ per pass on older hosts."""
         number(steps_per_pass, 1, 200)
         number(max_passes, 1, 30)
         number(consecutive, 1, max_passes)
         number(movement_mm, .001, 100)
         if steps_per_pass*max_passes > 2000:
             raise ValueError("Maximum simulation budget is 2000 steps")
-        before = scene.query("get_cloth_bounds")
+        before = scene.bounds(mesh_fallback)
         history, stable = [], 0
         for i in range(max_passes):
             result = scene.change("simulate", steps=steps_per_pass, timeout=300)
             if result.get("simulated") is False:
                 raise RuntimeError(f"CLO stopped on pass {i+1}")
-            after = scene.query("get_cloth_bounds")
+            after = scene.bounds(mesh_fallback)
             delta = movement(before, after)
             history.append(dict(steps=(i+1)*steps_per_pass, vertices=after.get("vertex_count", 0),
                                 bounds_change_mm=round(delta, 4) if delta is not None else None))

@@ -324,9 +324,9 @@ def register(server, scene):
     def simulate(steps: int = 50) -> dict[str, object]:
         """Drape the scene by a bounded number of steps. Returns observed bounds before and after the solve."""
         number(steps, 1, 2000)
-        before = scene.query("get_cloth_bounds")
+        before = scene.bounds()
         result = scene.change("simulate", steps=steps, timeout=300)
-        after = scene.query("get_cloth_bounds")
+        after = scene.bounds()
         if result.get("simulated") is False:
             raise BridgeError("Simulation returned failure")
         observed = bool(after.get("vertex_count")) and "min" in after and "max" in after

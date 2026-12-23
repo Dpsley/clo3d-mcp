@@ -13,6 +13,7 @@ Call `session_info` before editing. Check the active document, bridge capabiliti
 - Start from `draft_tshirt`, `draft_trousers`, `draft_skirt` or `draft_pocket` when appropriate. Use `preview_plan` to check the edited cut. Keep intentional ease separate from sewing mistakes.
 - Checkpoint substantial changes. `apply_plan` with `apply=true` saves a checkpoint and adds pieces to the active project. Save As may change the document path.
 - Recheck piece and edge indices after changing an outline. Inspect sewing direction and seam lengths with `inspect_seams`. Leave intentional openings alone.
+- For contact problems, inspect `collision_settings` and the active piece names with the bundled script. Preview `set_collision_thickness` or `apply_collision_profile` on the smallest useful selection. Apply only with the current revision and explicit write intent. Keep the returned restore data and check the new drape after a short simulation.
 - Arrange on the avatar before running `simulate` in small batches. Inspect front, side and back views using `preview_3d` or `export_views`. Check the seat and crotch on trousers, and the neckline, armholes and cuffs on shirts. For a seated garment, inspect it on a seated avatar when available.
 
 ## Hand off

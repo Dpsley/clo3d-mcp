@@ -16,6 +16,7 @@ from . import (
     assembly,
     blocks,
     cad,
+    collision,
     construction,
     delivery,
     diagram,
@@ -54,7 +55,7 @@ GROUPS = {
     "draft": (geometry_tools, blocks.register, plan.register, marker.register, diagram.register, printout.register),
     "edit": (edit.register, construction.register),
     "files": (files.register, archive.register, cad.register),
-    "fit": (measure.register, proofs.register, arrangement.register),
+    "fit": (measure.register, proofs.register, arrangement.register, collision.register),
     "fabric": (textile.register, weave.register),
     "mesh": (mesh.register, delivery.register),
 }
@@ -116,7 +117,7 @@ def main():
             print(f"Open this file in CLO using Edit > Python Script and run it once per session.\n{dest}")
             return
         backend = active_backend() if args.backend == "auto" else args.backend
-        scene = Session(Link(backend), root=root, read_only=args.read_only)
+        scene = Session(Link(backend), root=root, read_only=args.read_only, auto=args.backend == "auto")
         if args.check:
             print(json.dumps(scene.status(), indent=2))
             return

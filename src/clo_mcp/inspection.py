@@ -14,7 +14,7 @@ def register(server, scene):
 
     @tool(annotations=READ)
     def session_info() -> dict[str, object]:
-        """Check connection, CLO version, active project, workspace and bridge capabilities."""
+        """Refresh the automatic connection and check CLO version, active project, workspace and bridge capabilities."""
         return scene.status()
 
     @tool(annotations=READ)
@@ -133,9 +133,9 @@ def register(server, scene):
         return scene.query("list_topstitch_styles")
 
     @tool(annotations=READ)
-    def cloth_bounds() -> dict[str, object]:
-        """Read the simulated cloth bounds. A fresh document may need a simulation step first."""
-        return scene.query("get_cloth_bounds")
+    def cloth_bounds(mesh_fallback: bool = True) -> dict[str, object]:
+        """Read bounds in mm. If solver positions are unavailable, allow a temporary garment OBJ unless mesh_fallback=false."""
+        return scene.bounds(mesh_fallback)
 
     if scene.read_only:
         return

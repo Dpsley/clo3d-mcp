@@ -5,6 +5,7 @@ Python source. The bridge needs only the Python runtime included with CLO.
 """
 
 import builtins
+import hashlib
 import json
 import os
 import sys
@@ -13,6 +14,7 @@ import time
 import uuid
 from pathlib import Path
 
+BRIDGE_VERSION = "0.2.0"
 STATE_KEY = "_dpsley_pattern_bridge"
 LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "state")
 HOME = Path(os.environ.get("CLO_MCP_HOME") or LOCAL / "clo-pattern-mcp").expanduser().resolve()
@@ -70,6 +72,66 @@ def _points(raw, minimum=3):
     return out
 
 
+def _panel_bounds(path, names):
+    """Measure only faces assigned to CLO pattern groups, excluding trims."""
+    from array import array
+    from collections import Counter
+
+    if not path.is_file() or path.stat().st_size > 384 * 1024 * 1024:
+        raise RuntimeError("Missing or oversized garment OBJ (384 MiB limit)")
+    remaining = Counter(names)
+    vertices = array("f")
+    used = bytearray()
+    panel = False
+    with path.open("rb") as stream:
+        for raw in stream:
+            if raw.startswith(b"v "):
+                values = raw.split()[1:4]
+                if len(values) != 3:
+                    raise ValueError("Invalid vertex in CLO export")
+                vertices.extend(map(float, values))
+                used.append(0)
+            elif raw.startswith(b"g "):
+                if not remaining:
+                    break
+                group = raw[2:].decode("utf-8", errors="replace").strip()
+                panel = group in remaining
+                if panel:
+                    remaining[group] -= 1
+                    if not remaining[group]:
+                        del remaining[group]
+            elif panel and raw.startswith(b"f "):
+                for token in raw.split()[1:]:
+                    index = int(token.partition(b"/")[0])
+                    if not 1 <= index <= len(used):
+                        raise ValueError("Invalid face index in CLO export")
+                    used[index - 1] = 1
+    if remaining or not any(used):
+        raise RuntimeError("Could not match CLO pattern groups to the exported garment")
+    axes = [array("f", (value for value, keep in zip(vertices[k::3], used) if keep)) for k in range(3)]
+    return dict(vertex_count=sum(used), min=list(map(min, axes)), max=list(map(max, axes)),
+                source="garment_obj", pattern_count=len(names),
+                note="Thin exported pattern mesh in mm. Its vertex count can differ from the solver mesh.")
+
+
+def _set_weld(opts, weld):
+    # Some CLO 2025 builds have a weldType descriptor but no Python binding
+    # for its enum. Even hasattr(instance, 'weldType') raises TypeError.
+    if hasattr(opts, "bWeld"):
+        opts.bWeld = weld
+        return True
+    try:
+        mode = type(opts.weldType)
+    except (AttributeError, TypeError):
+        return False
+    names = ("WELD", "WELD_ALL") if weld else ("UNWELD", "UNWELDED")
+    for name in names:
+        if hasattr(mode, name):
+            opts.weldType = getattr(mode, name)
+            return True
+    return False
+
+
 class Garment:
     def __init__(self, pattern, utility, fabric, export, importer):
         self.p, self.u, self.f, self.e, self.imp = pattern, utility, fabric, export, importer
@@ -107,10 +169,135 @@ class Garment:
         return {"export": doc, "line_lengths": lengths,
                 "seam_names": [p.GetSeamlinePairGroupName(i) for i in range(p.GetSeamlinePairGroupCount())]}
 
+    def _collision_snapshot(self):
+        p = self.p
+        if not callable(getattr(p, "GetAddlThicknessCollisionValue", None)):
+            raise RuntimeError("CLO does not expose collision thickness in this version")
+        count = p.GetPatternCount()
+        identity = (self.u.GetProjectName(), self.u.GetProjectFilePath(), count)
+        rows = [(p.GetPatternPieceName(i), _number(p.GetAddlThicknessCollisionValue(i), 0, 100000))
+                for i in range(count)]
+        payload = json.dumps([identity, rows], ensure_ascii=True, allow_nan=False)
+        return identity, rows, hashlib.sha256(payload.encode("ascii")).hexdigest()
+
+    def collision_settings(self, q):
+        p = self.p
+        identity, rows, revision = self._collision_snapshot()
+        pieces = q.get("pieces")
+        if pieces is None:
+            start = _index(q.get("offset", 0), len(rows) + 1)
+            limit = _index(q.get("limit", 64) - 1, 256) + 1
+            pieces = list(range(start, min(start + limit, len(rows))))
+            next_offset = start + limit if start + limit < len(rows) else None
+        else:
+            if not isinstance(pieces, list) or not 1 <= len(pieces) <= 256:
+                raise ValueError("Choose 1 to 256 distinct pieces")
+            for i in pieces:
+                _index(i, len(rows))
+            if len(set(pieces)) != len(pieces):
+                raise ValueError("Duplicate piece")
+            next_offset = None
+        items = []
+        for i in pieces:
+            row = dict(piece=i, name=rows[i][0], thickness_mm=rows[i][1])
+            for key, method in (("particle_mm", "GetParticleDistanceOfPattern"), ("layer", "GetPatternLayer")):
+                getter = getattr(p, method, None)
+                if callable(getter):
+                    row[key] = getter(i)
+            items.append(row)
+        result = dict(project=identity[0], pattern_count=len(rows), revision=revision,
+                      next_offset=next_offset, pieces=items)
+        getter = getattr(self.u, "GetSimulationQuality", None)
+        if callable(getter):
+            result["simulation_quality"] = list(getter())
+        return result
+
+    def _restore_collision(self, identity, before, attempted):
+        # A setter can propagate to a linked panel, or fail after modifying it.
+        # Avoid touching any indices if the project or pattern list has changed.
+        def changed():
+            current, rows, _ = self._collision_snapshot()
+            if current != identity or [r[0] for r in rows] != [r[0] for r in before]:
+                raise RuntimeError("Document or pattern list changed. Inspect the active project.")
+            return [i for i, row in enumerate(rows) if row != before[i]]
+
+        pending = changed()
+        order = list(reversed(attempted)) + [i for i in pending if i not in attempted]
+        for i in order:
+            if i in pending:
+                try:
+                    self.p.SetAddlThicknessCollision(i, before[i][1])
+                except Exception:
+                    # Continue restoring other panels, then verify the entire snapshot.
+                    pass
+        remaining = changed()
+        if remaining:
+            raise RuntimeError("Check collision thickness on pieces " + str(remaining[:64]))
+
+    def collision_profile(self, q):
+        p = self.p
+        settings = q.get("settings")
+        if not isinstance(settings, list) or not 1 <= len(settings) <= 256:
+            raise ValueError("Supply 1 to 256 collision settings")
+        preview = q.get("preview_only", True)
+        if type(preview) is not bool:
+            raise ValueError("preview_only must be a boolean")
+        identity, before, revision = self._collision_snapshot()
+        if q.get("expected_revision") != revision and (not preview or "expected_revision" in q):
+            raise ValueError("Missing or stale revision. Read collision_settings and review the selection again.")
+        requested = {}
+        for row in settings:
+            if not isinstance(row, dict) or set(row) != {"piece", "thickness_mm"}:
+                raise ValueError("Each setting requires a piece and thickness_mm")
+            i = _index(row["piece"], len(before))
+            if i in requested:
+                raise ValueError("Duplicate piece")
+            requested[i] = _number(row["thickness_mm"], 0, 100)
+            _number(before[i][1], 0, 100)
+        changes = [dict(piece=i, name=before[i][0], before_mm=before[i][1], requested_mm=mm)
+                   for i, mm in requested.items() if abs(before[i][1] - mm) > 0.00001]
+        result = dict(project=identity[0], revision=revision, preview_only=preview, changes=changes,
+                      selected=len(requested), written=0)
+        if preview or not changes:
+            return result
+        setter = getattr(p, "SetAddlThicknessCollision", None)
+        if not callable(setter):
+            raise RuntimeError("CLO does not expose the collision thickness setter")
+        attempted = []
+        try:
+            for change in changes:
+                if ((self.u.GetProjectName(), self.u.GetProjectFilePath(), p.GetPatternCount()) != identity
+                        or p.GetPatternPieceName(change["piece"]) != change["name"]):
+                    raise RuntimeError("Document or pattern list changed during the edit")
+                attempted.append(change["piece"])
+                setter(change["piece"], change["requested_mm"])
+            current, after, final_revision = self._collision_snapshot()
+            if current != identity or [r[0] for r in after] != [r[0] for r in before]:
+                raise RuntimeError("Document or pattern list changed during the edit")
+            for i, (_, mm) in enumerate(after):
+                if i not in requested and mm != before[i][1]:
+                    raise RuntimeError("CLO also changed unselected piece " + str(i))
+                if i in requested and abs(mm - requested[i]) > 0.00001:
+                    raise RuntimeError("CLO returned a different thickness for piece " + str(i))
+        except Exception as error:
+            try:
+                self._restore_collision(identity, before, attempted)
+            except Exception as failure:
+                raise RuntimeError("Rollback could not be verified: " + str(failure) + ". " + str(error))
+            raise RuntimeError("Previous thickness values verified after rollback: " + str(error))
+        for change in changes:
+            change["actual_mm"] = after[change["piece"]][1]
+        restore = [dict(piece=i, thickness_mm=before[i][1]) for i in requested if before[i] != after[i]]
+        result.update(written=len(attempted), revision=final_revision,
+                      restore=dict(settings=restore, expected_revision=final_revision))
+        return result
+
     def dispatch(self, op, q):
         p, u, f, e = self.p, self.u, self.f, self.e
         if op == "ping":
             caps = [key for key, api, fn in [
+                ("collision_read", p, "GetAddlThicknessCollisionValue"),
+                ("collision_write", p, "SetAddlThicknessCollision"),
                 ("seam_geometry", p, "ExportPatternJSON"), ("sew", p, "AddSeamlinePairGroup"),
                 ("simulate", u, "Simulate"), ("mesh", e, "ExportOBJ"),
                 ("button_pairs", u, "GetButtonPairInfoAsJson"), ("fasten_buttons", u, "FastenButtons"),
@@ -125,6 +312,7 @@ class Garment:
                 ("tech_pack", e, "ExportTechPack"), ("turntable", e, "ExportTurntableImages"),
             ] if callable(getattr(api, fn, None))]
             return dict(in_clo3d=True, pong=True, implementation="clo-script", capabilities=caps,
+                        bridge_version=BRIDGE_VERSION,
                         button_api="button_pairs" in caps)
         if op == "get_project_info":
             return self.project()
@@ -133,6 +321,10 @@ class Garment:
             return {"patterns": rows, "count": len(rows)}
         if op == "get_pattern_geometry":
             return self.capture()
+        if op == "collision_settings":
+            return self.collision_settings(q)
+        if op == "collision_profile":
+            return self.collision_profile(q)
         if op == "get_pattern_state":
             i = self.piece(q)
             return dict(pattern_index=i, position_2d=p.GetPatternPiecePos(i), layer=p.GetPatternLayer(i),
@@ -166,16 +358,39 @@ class Garment:
             return dict(pattern_index=i, fabric_index=p.GetPatternPieceFabricIndex(i))
         if op == "get_cloth_bounds":
             values = []
-            returned = u.GetClothPositions(values)
-            if returned and not values:
-                values = list(returned)
+            getter = getattr(u, "GetClothPositions", None)
+            if callable(getter):
+                try:
+                    returned = getter()
+                except TypeError:
+                    returned = getter(values)
+                if returned and not values:
+                    values = list(returned)
             if not values:
-                return dict(vertex_count=0)
+                count = p.GetPatternCount()
+                return dict(vertex_count=None if count else 0, pattern_count=count,
+                            source="unavailable" if count else "empty",
+                            note="CLO returned no solver positions." if count else "No patterns in this project.")
             if len(values) % 3:
                 raise RuntimeError("Unexpected cloth vertex format")
-            return {"vertex_count": len(values) // 3,
+            return {"vertex_count": len(values) // 3, "source": "solver",
                     "min": [min(values[k::3]) for k in range(3)],
                     "max": [max(values[k::3]) for k in range(3)]}
+        if op == "get_panel_bounds":
+            names = [p.GetPatternPieceName(i) for i in range(p.GetPatternCount())]
+            if not names:
+                return dict(vertex_count=0, source="empty")
+            opts = self.options({"bWeld": False})
+            # Keep CLO's separate pattern groups. Merging all objects also
+            # merges trims into the garment and loses the face membership.
+            if hasattr(opts, "bSingleObject"):
+                opts.bSingleObject = False
+            if hasattr(opts, "bSaveInZip"):
+                opts.bSaveInZip = False
+            with tempfile.TemporaryDirectory(dir=str(HOME)) as folder:
+                path = Path(folder) / "measure.obj"
+                e.ExportOBJ(path.as_posix(), opts)
+                return _panel_bounds(path, names)
         if op == "list_topstitch_styles":
             return {"styles": p.GetTopstitchStyleList()}
         if op == "get_pattern_annotations":
@@ -272,12 +487,13 @@ class Garment:
         if op in ("export_obj", "export_glb", "export_gltf", "export_fbx"):
             ext = "." + op[7:]
             path = _path(q, (ext,), new=True)
-            cfg = self.options(q.get("options", {}))
+            warnings = []
+            cfg = self.options(q.get("options", {}), warnings)
             if ext == ".gltf":
                 paths = e.ExportGLTF(path, cfg, False)
             else:
                 paths = {".obj": e.ExportOBJ, ".glb": e.ExportGLB, ".fbx": e.ExportFBX}[ext](path, cfg)
-            return {"paths": paths}
+            return {"paths": paths, "warnings": warnings}
         return self.edit(op, q)
 
     def option_type(self, name):
@@ -288,20 +504,15 @@ class Garment:
         import ApiTypes
         return getattr(ApiTypes, name)()
 
-    def options(self, values):
+    def options(self, values, warnings=None):
         opts = self.option_type("ImportExportOption")
         opts.bExportGarment = True
         opts.bExportAvatar = bool(values.get("bExportAvatar", False))
         opts.bThin = bool(values.get("bThin", True))
         opts.scale = _number(values.get("scale", 1.0), 0.0001, 1000)
-        if hasattr(opts, "bWeld"):
-            opts.bWeld = bool(values.get("bWeld", True))
-        elif hasattr(opts, "weldType"):
-            mode = type(opts.weldType)
-            names = ("WELD", "WELD_ALL") if values.get("bWeld", True) else ("UNWELD", "UNWELDED")
-            selected = next((getattr(mode, key) for key in names if hasattr(mode, key)), None)
-            if selected is not None:
-                opts.weldType = selected
+        configured = _set_weld(opts, bool(values.get("bWeld", True)))
+        if not configured and warnings is not None:
+            warnings.append("CLO does not expose the weld setting. Its default was used. Check the exported seams.")
         return opts
 
     def edit(self, op, q):
@@ -588,9 +799,13 @@ def start():
     import utility_api
 
     old = getattr(builtins, STATE_KEY, None)
-    if old:
-        old.close()
     session = Listener(Garment(pattern_api, utility_api, fabric_api, export_api, import_api))
+    if old:
+        # Windows can still dispatch a timer message queued before KillTimer.
+        old.busy = True
+        old.close()
+        session.last_callback = getattr(old, "callback", None)
+        old.last_callback = None
     if sys.platform == "win32":
         # SetTimer with a null window posts callbacks on the calling thread.
         import ctypes as c
@@ -617,7 +832,7 @@ def start():
         session.close = session.timer.stop
     setattr(builtins, STATE_KEY, session)
     session.advertise()
-    print("CLO pattern bridge ready. Workspace:", WORK)
+    print("CLO pattern bridge", BRIDGE_VERSION, "ready. Workspace:", WORK)
 
 
 if __name__ == "__main__":

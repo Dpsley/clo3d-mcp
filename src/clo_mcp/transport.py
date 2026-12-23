@@ -108,7 +108,7 @@ def _send(request: Path, response: Path, command: str, params: dict,
 
 
 def active_backend() -> str:
-    """Choose one live mailbox on startup. Never reroute a pending edit."""
+    """Choose a live mailbox at startup or inspection. Never reroute a pending edit."""
     now = time.time()
     for backend, path in (("script", home() / "session.json"),
                           ("native", legacy_home() / "status.json")):
@@ -129,6 +129,22 @@ def active_backend() -> str:
         except (OSError, KeyError, TypeError, ValueError, OverflowError, BridgeError):
             continue
     return "script"
+
+
+def matching_native(script: Path) -> bool:
+    """Only share a read with the native adapter in the very same CLO process."""
+    try:
+        paths = (script / "session.json", legacy_home() / "status.json")
+        if any(f.is_symlink() or f.stat().st_size > 8192 for f in paths):
+            return False
+        a, b = map(read_message, paths)
+        now = time.time()
+        return (a.get("protocol") == 1 and type(a.get("pid")) is int and a["pid"] > 0
+                and a["pid"] == b.get("pid") and b.get("implementation") == "native"
+                and b.get("state") == "listening" and abs(now - a["heartbeat"]) <= 15
+                and abs(now - b["time"]) <= 15)
+    except (OSError, KeyError, TypeError, ValueError, BridgeError):
+        return False
 
 
 class Link:

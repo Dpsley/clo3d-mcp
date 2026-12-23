@@ -8,7 +8,7 @@ Some features require the bundled script or a newer CLO API. Check `session_info
 
 | Tool | Access | Use |
 | --- | --- | --- |
-| `cloth_bounds` | Read | Read the simulated cloth bounds. A fresh document may need a simulation step first. |
+| `cloth_bounds` | Read | Read bounds in mm. If solver positions are unavailable, allow a temporary garment OBJ unless mesh_fallback=false. |
 | `fabric_usage` | Read | Map every piece to a fabric index. Includes unused fabrics and unassigned pieces. |
 | `find_seam_candidates` | Read | Rank unsewn outline edges by length after ease. Confirm orientation and intent before sewing. |
 | `inspect_assembly` | Read | Find disconnected pieces, multiple stitches on the same span and unsewn edges. Open hems are normal. |
@@ -30,7 +30,7 @@ Some features require the bundled script or a newer CLO API. Check `session_info
 | `pattern_diagram` | Write | Write an SVG index to the workspace. Cubic curves are drawn from handles. Check CLO before cutting. |
 | `pattern_state` | Read | Read layer, grain, shrinkage, 2D position and arrangement for one piece. |
 | `project_audit` | Read | Check seam resolution, open boundaries, connectivity and simulated mesh load together. |
-| `session_info` | Read | Check connection, CLO version, active project, workspace and bridge capabilities. |
+| `session_info` | Read | Refresh the automatic connection and check CLO version, active project, workspace and bridge capabilities. |
 
 ## Draft
 
@@ -123,10 +123,12 @@ Some features require the bundled script or a newer CLO API. Check `session_info
 
 | Tool | Access | Use |
 | --- | --- | --- |
+| `apply_collision_profile` | Edit | Preview individual collision settings or a previous edit's restore data. Pass expected_revision and preview_only=false to write and verify. |
 | `arrange_batch` | Edit | Resolve names or IDs on the current avatar. Reject the entire placement list if any point is missing. |
 | `arrange_block` | Edit | Place a drafted tee, skirt or trousers using the created mapping. Check the preview against your avatar. |
 | `arrangement_points` | Read | Find available avatar placement points by partial name and return their actual defaults. |
 | `capture_placement` | Read | Record current named placements for later use with arrange_batch. Excludes free 3D moves. |
+| `collision_settings` | Read | Read additional collision thickness in mm, particle distance, layer and revision. Select pieces or page the project. |
 | `compare_colorways` | Edit | Capture the same views in each colorway and restore the active selection, including on failure. |
 | `compare_fit` | Read | Compare largest closed body and cloth contours at common heights. Positive offset raises the garment. |
 | `export_tech_pack` | Edit | Export CLO JSON and images. Native output may include a project, avatar and local paths. Inspect before sharing. |
@@ -135,7 +137,8 @@ Some features require the bundled script or a newer CLO API. Check `session_info
 | `measure_profile` | Read | Sweep a range of heights and find narrow and wide closed contours. Inspect landmark heights manually. |
 | `preview_3d` | Write | Return one CLO snapshot directly in the MCP client. Full-size views stay in the workspace. |
 | `reset_arrangement` | Edit | Checkpoint the current drape before restoring CLO's arrangement for all panels. |
-| `settle` | Edit | Simulate in short passes until cloth bounds stabilize. Local wrinkles can still move inside these bounds. |
+| `set_collision_thickness` | Edit | Preview uniform additional collision thickness for 1–256 pieces. Apply with expected_revision and preview_only=false. Does not simulate. |
+| `settle` | Edit | Simulate until outer bounds stabilize. Set mesh_fallback=true to allow a temporary OBJ per pass on older hosts. |
 | `turntable` | Write | Ask CLO for a full turntable image sequence. Frame count depends on the bridge. |
 | `viewport_thumbnail` | Write | Capture a CLO thumbnail and return the actual pixel dimensions. |
 
