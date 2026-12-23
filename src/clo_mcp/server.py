@@ -5,12 +5,12 @@ import asyncio
 import json
 import os
 import sys
-from importlib.metadata import version
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 
 from . import (
+    __version__,
     archive,
     arrangement,
     assembly,
@@ -66,6 +66,8 @@ def build_server(scene, groups=None):
         "Use millimeters and zero-based indices. Inspect the active document before editing. "
         "Preview drafts and protect unsaved changes. Never replay a timed-out edit automatically."
     ))
+    # FastMCP 1.x otherwise advertises the SDK version during initialize.
+    mcp._mcp_server.version = __version__
     for name in dict.fromkeys(groups or GROUPS):
         for register in GROUPS[name]:
             register(mcp, scene)
@@ -81,10 +83,9 @@ def bridge_source():
 
 
 def install_bridge(directory):
-    package_version = version("dpsley-clo3d-mcp")
     folder = Path(directory).expanduser().resolve()
     body = bridge_source().read_bytes()
-    path = folder / f"clo_bridge-{package_version}.py"
+    path = folder / f"clo_bridge-{__version__}.py"
     folder.mkdir(parents=True, exist_ok=True)
     if path.exists():
         if path.read_bytes() != body:
@@ -97,7 +98,7 @@ def install_bridge(directory):
 
 def main():
     parser = argparse.ArgumentParser(description="CLO 3D pattern and fitting server")
-    parser.add_argument("--version", action="version", version=version("dpsley-clo3d-mcp"))
+    parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--backend", choices=("script", "native", "auto"),
                         default=os.environ.get("CLO_MCP_BACKEND", "script"))
     parser.add_argument("--workspace", type=Path, help="Override the local input and output directory")

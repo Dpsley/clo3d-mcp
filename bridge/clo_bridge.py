@@ -14,7 +14,7 @@ import time
 import uuid
 from pathlib import Path
 
-BRIDGE_VERSION = "0.2.0"
+BRIDGE_VERSION = "0.2.1"
 STATE_KEY = "_dpsley_pattern_bridge"
 LOCAL = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "state")
 HOME = Path(os.environ.get("CLO_MCP_HOME") or LOCAL / "clo-pattern-mcp").expanduser().resolve()

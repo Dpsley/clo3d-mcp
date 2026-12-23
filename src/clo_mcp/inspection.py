@@ -14,7 +14,7 @@ def register(server, scene):
 
     @tool(annotations=READ)
     def session_info() -> dict[str, object]:
-        """Refresh the automatic connection and check CLO version, active project, workspace and bridge capabilities."""
+        """Refresh the connection and report server, bridge and CLO versions, active project, workspace and capabilities."""
         return scene.status()
 
     @tool(annotations=READ)

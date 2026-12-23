@@ -7,6 +7,7 @@ import uuid
 import zipfile
 from pathlib import Path
 
+from . import __version__
 from .book import Book
 from .transport import BridgeError, Link, active_backend, matching_native
 
@@ -96,7 +97,7 @@ class Session:
         self.link = candidate
         return {"backend": self.link.backend, "read_only": self.read_only,
                 "workspace": str(self.root), "project": info,
-                "bridge_version": ping.get("bridge_version"),
+                "server_version": __version__, "bridge_version": ping.get("bridge_version"),
                 "capabilities": ping.get("capabilities", []),
                 "implementation": ping.get("implementation", "compatible"),
                 "button_api": bool(ping.get("button_api", False))}

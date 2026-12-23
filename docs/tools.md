@@ -30,7 +30,7 @@ Some features require the bundled script or a newer CLO API. Check `session_info
 | `pattern_diagram` | Write | Write an SVG index to the workspace. Cubic curves are drawn from handles. Check CLO before cutting. |
 | `pattern_state` | Read | Read layer, grain, shrinkage, 2D position and arrangement for one piece. |
 | `project_audit` | Read | Check seam resolution, open boundaries, connectivity and simulated mesh load together. |
-| `session_info` | Read | Refresh the automatic connection and check CLO version, active project, workspace and bridge capabilities. |
+| `session_info` | Read | Refresh the connection and report server, bridge and CLO versions, active project, workspace and capabilities. |
 
 ## Draft
 

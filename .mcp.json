@@ -4,7 +4,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/dpsley_clo3d_mcp-0.2.0-py3-none-any.whl#sha256=7c7e73a614d02737adcb0aa29b6c0ca8f06efdaff359b913ce66ac72f2f6f10b",
+        "https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.1/dpsley_clo3d_mcp-0.2.1-py3-none-any.whl#sha256=b067cd115abad830aa2b64389417e6fc9234698f27e75486cc276c6f38bd5d04",
         "clo-mcp",
         "--backend",
         "auto"

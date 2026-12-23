@@ -2,6 +2,8 @@ import os
 import sys
 import tempfile
 import unittest
+from importlib.metadata import version
+from unittest.mock import Mock
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -18,7 +20,8 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                                        env={**os.environ, "PYTHONUTF8": "1"})
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as client:
-                await client.initialize()
+                reply = await client.initialize()
+                self.assertEqual(reply.serverInfo.version, version("dpsley-clo3d-mcp"))
                 page = await client.list_tools()
                 names = {t.name for t in page.tools}
                 self.assertIn("preview_plan", names)
@@ -36,6 +39,17 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(tool.annotations.readOnlyHint for tool in tools))
         self.assertTrue(all(tool.outputSchema for tool in tools if tool.name != "preview_weave"))
         self.assertEqual(len(tools), len({tool.name for tool in tools}))
+
+    def test_session_identifies_server_and_bridge_independently(self):
+        for bridge_version in ("0.1.3", None):
+            link = Mock(backend="script")
+            ping = {"in_clo3d": True}
+            if bridge_version:
+                ping["bridge_version"] = bridge_version
+            link.call.side_effect = [ping, {"name": "Jacket"}]
+            status = Session(link).status()
+            self.assertEqual(status["server_version"], version("dpsley-clo3d-mcp"))
+            self.assertEqual(status["bridge_version"], bridge_version)
 
     def test_extract_script(self):
         with tempfile.TemporaryDirectory() as tmp:

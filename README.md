@@ -14,20 +14,20 @@ Five panels, 15 seams, 13,569 triangles. This tee was drafted through MCP, simul
 
 ## Install the plugin
 
-For an approved **OpenAI Platform** desktop submission, use [clo3d-mcp-openai-windows-0.2.0.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo3d-mcp-openai-windows-0.2.0.zip). It bundles the server and its libraries for Windows x64 with Python 3.12. [Local MCP submissions](https://developers.openai.com/plugins/deploy/desktop-only) require organization approval. The following instructions cover personal installation.
+For an approved **OpenAI Platform** desktop submission, use [clo3d-mcp-openai-windows-0.2.1.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.1/clo3d-mcp-openai-windows-0.2.1.zip). It bundles the server and its libraries for Windows x64 with Python 3.12. [Local MCP submissions](https://developers.openai.com/plugins/deploy/desktop-only) require organization approval. The following instructions cover personal installation.
 
-Download [clo3d-mcp-plugin-0.2.0.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo3d-mcp-plugin-0.2.0.zip) and import the ZIP in your plugin manager. Use [clo3d-mcp.plugin](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo3d-mcp.plugin) if it asks for a `.plugin` file. Both contain the same files. GitHub's automatic source archives are for development.
+Download [clo3d-mcp-plugin-0.2.1.zip](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.1/clo3d-mcp-plugin-0.2.1.zip) and import the ZIP in your plugin manager. Use [clo3d-mcp.plugin](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.1/clo3d-mcp.plugin) if it asks for a `.plugin` file. Both contain the same files. GitHub's automatic source archives are for development.
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first. The client must be able to run `uvx` on its PATH. On the first run, it downloads the matching server wheel from GitHub Releases and resolves Python dependencies.
 
 To install directly from GitHub in Codex CLI, run these two commands instead of importing the ZIP.
 
 ```sh
-codex plugin marketplace add Dpsley/clo3d-mcp --ref v0.2.0
+codex plugin marketplace add Dpsley/clo3d-mcp --ref v0.2.1
 codex plugin add clo3d-mcp@dpsley
 ```
 
-Open `bridge/clo_bridge.py` from the extracted download in CLO under **Edit → Python Script** and run it once per CLO session. You can also [download just the bridge](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.0/clo_bridge.py). The native adapter can handle many operations on its own. For per-panel collision control, run the included script and call `session_info`.
+Open `bridge/clo_bridge.py` from the extracted download in CLO under **Edit → Python Script** and run it once per CLO session. You can also [download just the bridge](https://github.com/Dpsley/clo3d-mcp/releases/download/v0.2.1/clo_bridge.py). The native adapter can handle many operations on its own. For per-panel collision control, run the included script and call `session_info`.
 
 Start a new chat and ask for the active CLO project and version. The plugin checks for the bundled script first, then a live native bridge. It keeps that choice for the server process. If you started a native bridge after the client, restart the client. If the project already has a manual MCP entry, use only one connection at a time.
 
@@ -38,19 +38,19 @@ Use this path for clients without plugin support.
 Use Python 3.10+ and [uv](https://docs.astral.sh/uv/). Copy the bundled script to the workspace.
 
 ```sh
-uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.0 clo-mcp --install-bridge
+uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.1 clo-mcp --install-bridge
 ```
 
 In CLO on Windows, open the printed file with [Edit → Python Script](https://developer.clo3d.com/python.html) and run it once per session. Keep CLO open. The [script](bridge/clo_bridge.py) runs on the application's event loop.
 
 ```sh
-uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.0 clo-mcp --check
+uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.1 clo-mcp --check
 ```
 
 Register the stdio server with your client. For Codex, run
 
 ```sh
-codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.0 clo-mcp
+codex mcp add clo-patterns -- uvx --from git+https://github.com/Dpsley/clo3d-mcp@v0.2.1 clo-mcp
 ```
 
 If you already run a compatible native CLO bridge, append `--backend native` to both commands. That adapter uses the existing bridge's local mailbox. Don't start a second listener on that mailbox. Append `--read-only` for inspection without editing or file export.
